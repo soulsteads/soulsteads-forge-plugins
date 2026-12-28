@@ -1,4 +1,20 @@
-# soulsteads-forge-plugins
-official plugins for Soulsteads Agent Forge
+# Soulsteads Forge Plugins
+
+**Extend Agent Forge with reusable jobs and workflow steps.**
+
+The official companion repository for [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) plugins. Forge runs the jobs and records their results; plugins extend the work it can perform. This repository is not a standalone workflow service. No installable plugin catalog or published plugin releases are available here yet.
+
+## Start here
+
+- [Explore Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) to learn how jobs, workflows and run history fit together.
+- [Read the current-source plugin guide](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) for extension points, configuration, validation and lifecycle. For the released v0.4.0 contract, use the [tagged plugin guide](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Build a release-evidence report](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) with a configured Python executable (protocol 1). The synthetic offline example reports checks, tag and asset-name evidence for a pinned revision; it does not verify binary contents or publish a release.
+- [Inspect a sample installation manifest](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (protocol 2, current source). This is a Forge test fixture, not a released plugin.
+
+These examples live in Agent Forge's source, not an installable plugin catalog here. The report example requires explicit operator configuration and permission.
+
+Check that your installed Forge version supports the extension you need. Plugins run with the service user's authority, and dashboard modules run with the operator page's authority. Install only code you trust; they are not sandboxed. Integrity checks do not establish who authored a plugin.
+
+*Part of [Soulsteads team agent infrastructure](https://github.com/soulsteads/soulsteads).*
 
 <!-- Soulsteads project concept and direction: Scott Glover (scottgl@gmail.com). -->
