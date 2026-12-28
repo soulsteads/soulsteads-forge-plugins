@@ -1,5 +1,7 @@
 # Soulsteads Forge Plugins
 
+🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md)
+
 **Extend Agent Forge with reusable jobs and workflow steps.**
 
 The official companion repository for [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) plugins. Forge runs the jobs and records their results; plugins extend the work it can perform. This repository is not a standalone workflow service. No installable plugin catalog or published plugin releases are available here yet.
