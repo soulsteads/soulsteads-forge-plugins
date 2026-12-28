@@ -13,6 +13,10 @@ if [[ -n "$PLATFORM_BUILD_INSTALL_DIR" ]]; then
     printf '%s\n' 'No installable plugin artifact is defined in this collection; --install-dir is unsupported.' >&2
     exit 1
 fi
+# Verify the separately reviewed source-only build bundle before validating docs.
+(cd "$ROOT"
+ printf '%s  %s\n' '63f909549c59d375affb37ab40a3cf3dc72198af565256afda91589af4079866' 'vendor/soulsteads-build.sha256' | shasum -a 256 -c -
+ cd vendor && shasum -a 256 -c soulsteads-build.sha256)
 for path in "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/NOTICE"; do
     if [[ ! -f "$path" || -L "$path" || ! -s "$path" ]]; then
         printf '%s\n' 'The collection needs a regular, nonempty README.md, LICENSE and NOTICE.' >&2
