@@ -220,7 +220,13 @@ def defects(record):
 def check_ready(path, args):
     """Run only explicitly requested fixtures, each with a matching reviewed preflight."""
     require(
-        not (args.actual or args.baseline or args.home_checkout),
+        not (
+            args.actual
+            or args.baseline
+            or args.home_checkout
+            or getattr(args, "forge_browser", None)
+            or getattr(args, "chromium", None)
+        ),
         "Product and visual runners await independent qualification; attach reviewed evidence instead",
     )
     sources = {
@@ -296,6 +302,10 @@ def process(args):
     require(
         profile["revision"] == LOCK["revision"], "Create a fresh campaign for this plan"
     )
+    if args.action in ("review", "file"):
+        from handoff import handle
+
+        return handle(path, args, defects, forge, workflow)
     if args.action in ("record", "run"):
         with (path / "worker.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -364,6 +374,8 @@ def main():
         "execute",
         "run",
         "advise",
+        "review",
+        "file",
     ):
         sub = commands.add_parser(action)
         sub.add_argument("campaign")
@@ -371,10 +383,20 @@ def main():
             sub.add_argument("root", type=Path)
             sub.add_argument("--previous")
             sub.add_argument("--build-declarations", type=Path)
+        elif action in ("review", "file"):
+            sub.add_argument("snapshot")
+            sub.add_argument("--defect-index", type=int, required=True)
+            if action == "review":
+                sub.add_argument("--submit", action="store_true", help="Unavailable during qualification")
+            else:
+                sub.add_argument("--project", required=True)
+                sub.add_argument("--actor")
+                sub.add_argument("--db", type=Path)
+                sub.add_argument("--confirm", action="store_true", help="Unavailable during qualification")
         elif action != "run":
             sub.add_argument("file", type=Path)
         if action == "run":
-            for key in ("plan-checkout", "home-checkout", "baseline", "actual"):
+            for key in ("plan-checkout", "home-checkout", "baseline", "actual", "forge-browser", "chromium"):
                 sub.add_argument("--" + key, type=Path)
         if action == "execute":
             sub.add_argument("--step", type=int, required=True)

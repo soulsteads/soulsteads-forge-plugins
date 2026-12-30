@@ -1,6 +1,6 @@
 {
   "id": "qa-visual",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "v2",
   "description": "Compare a baseline and observed screenshot.",
   "capabilities": [
@@ -23,7 +23,7 @@
       "kind": "script",
       "id": "main",
       "path": "qa-visual",
-      "digest": "sha256:d48f6d234c1e993903418005c6ca307f3c58a1018b5c74d717a8cb69c8c65cb7"
+      "digest": "sha256:431305ae53592153607fa1e2ce264d9ced4be8be31bc9c01888672abc3294ecd"
     },
     {
       "kind": "workflow",
