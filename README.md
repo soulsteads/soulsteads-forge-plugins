@@ -6,6 +6,10 @@
 
 [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) runs jobs, schedules workflows and records results. This repository contains plugins that add new capabilities to Forge.
 
+## Suite QA
+
+[Run the full-data QA workflow](qa-plan/README.md) to validate pinned Soulsteads checkouts and track every case in the shared test plan. Forge reports missing evidence, human decisions and failures separately from repository checks.
+
 ## GitHub PR Reviewer
 
 **Source-build preview:** GitHub installation and targeted reviews require a Forge build containing [the changes in #130](https://github.com/soulsteads/soulsteads-agent-forge/pull/130), which are not included in v0.4.0 or v0.5.0.

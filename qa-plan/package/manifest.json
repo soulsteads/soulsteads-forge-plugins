@@ -1,0 +1,45 @@
+{
+  "id": "qa-plan",
+  "version": "0.1.0",
+  "api_version": "v2",
+  "description": "Coordinate evidence-backed Soulsteads QA campaigns.",
+  "capabilities": [
+    "suite-qa"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "runtime": {
+    "executable": "script:main",
+    "timeout_seconds": 60
+  },
+  "contributions": [
+    {
+      "kind": "workflow",
+      "id": "full-data"
+    },
+    {
+      "kind": "cli",
+      "id": "report",
+      "metadata": {
+        "command_path": [
+          "report"
+        ],
+        "description": "Show a campaign summary or a case by ID."
+      }
+    }
+  ],
+  "resource_declarations": [
+    {
+      "kind": "script",
+      "id": "main",
+      "path": "qa",
+      "digest": "sha256:c5ab85690e538907fb3fd7be0c05f5a5c09375b7f4d336b14143be6c658e3043"
+    },
+    {
+      "kind": "workflow",
+      "id": "full-data",
+      "path": "workflow.json",
+      "digest": "sha256:a1ac2525f508e4736c957fdece5ed7a5a988bc7d6c3db556c753e82ccfa7c22b"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Queue a pinned full-data QA campaign or refresh its evidence report.",
+  "enabled": false,
+  "work": {
+    "type": "workflow",
+    "input": {
+      "params": {"campaign": "local"},
+      "steps": [
+        {"id": "inventory", "action": {"type": "plugin.qa-plan", "input": {"action": "inventory"}}},
+        {"id": "campaign", "needs": ["inventory"], "action": {
+          "type": "plugin.qa-plan", "input": {"action": "campaign", "campaign": {"$ref": "/params/campaign"}}
+        }}
+      ],
+      "output": {"report": {"$ref": "/steps/campaign/output"}}
+    }
+  }
+}
