@@ -8,7 +8,7 @@ _Die englische README ist die maßgebliche Fassung._
 
 **Erweitere Agent Forge mit wiederverwendbaren Jobs und Workflow-Schritten.**
 
-Dies ist das offizielle Begleit-Repository für [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge)-Plugins. Forge führt Jobs aus und zeichnet ihre Ergebnisse auf; Plugins erweitern die möglichen Aufgaben. Dieses Repository ist kein eigenständiger Workflow-Dienst. Hier gibt es noch keinen installierbaren Plugin-Katalog und keine veröffentlichten Plugin-Versionen.
+Mit [GitHub PR Reviewer](github-pr-reviewer/README.md) kannst du in Agent Forge eine Vorschau für Pull Requests ausgewählter öffentlicher Repositories erstellen. Ein Mensch prüft die Belege und veröffentlicht die Bewertung auf GitHub.
 
 <a id="start-here"></a>
 
@@ -19,7 +19,7 @@ Dies ist das offizielle Begleit-Repository für [Agent Forge](https://github.com
 - [Einen Bericht mit Release-Nachweisen erstellen](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) mit einer konfigurierten ausführbaren Python-Datei (Protokoll 1). Das synthetische Offline-Beispiel dokumentiert Prüfungen, Tag und Artefaktnamen für eine festgelegte Revision; es prüft weder Binärdateiinhalte noch veröffentlicht es ein Release.
 - [Ein Beispiel für ein Installationsmanifest ansehen](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (Protokoll 2, aktueller Quellcode). Dies ist eine Forge-Testfixture, kein veröffentlichtes Plugin.
 
-Diese Beispiele befinden sich im Quellcode von Agent Forge, nicht in einem installierbaren Plugin-Katalog hier. Das Berichtsbeispiel erfordert ausdrückliche Konfiguration und Erlaubnis durch den Betreiber.
+Der Beispielbericht und das Beispielmanifest befinden sich im Quellcode von Agent Forge. Das Berichtsbeispiel erfordert ausdrückliche Konfiguration und Erlaubnis durch den Betreiber.
 
 Prüfe, ob deine installierte Forge-Version die gewünschte Erweiterung unterstützt. Plugins werden mit den Berechtigungen des Dienstbenutzers ausgeführt; Dashboard-Module mit den Berechtigungen der Bedienoberfläche. Installiere ausschließlich vertrauenswürdigen Code; er ist nicht durch eine Sandbox isoliert. Integritätsprüfungen belegen nicht die Urheberschaft eines Plugins.
 

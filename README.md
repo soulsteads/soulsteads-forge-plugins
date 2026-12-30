@@ -4,7 +4,11 @@
 
 **Extend Agent Forge with reusable jobs and workflow steps.**
 
-The official companion repository for [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) plugins. Forge runs the jobs and records their results; plugins extend the work it can perform. This repository is not a standalone workflow service. No installable plugin catalog or published plugin releases are available here yet.
+[Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) runs jobs, schedules workflows and records results. This repository contains plugins that add new capabilities to Forge.
+
+## GitHub PR Reviewer
+
+[Install the reviewer and run a preview](github-pr-reviewer/README.md) to review pull requests on selected repositories with your Forge runner. It previews reviews for selected public repositories. A human reviews the evidence and posts any decision directly on GitHub.
 
 ## Start here
 
@@ -13,7 +17,7 @@ The official companion repository for [Agent Forge](https://github.com/soulstead
 - [Build a release-evidence report](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) with a configured Python executable (protocol 1). The synthetic offline example reports checks, tag and asset-name evidence for a pinned revision; it does not verify binary contents or publish a release.
 - [Inspect a sample installation manifest](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protocol 2, current source). This is a Forge test fixture, not a released plugin.
 
-These examples live in Agent Forge's source, not an installable plugin catalog here. The report example requires explicit operator configuration and permission.
+The release report and sample manifest live in Agent Forge's source. The report example requires explicit operator configuration and permission.
 
 Check that your installed Forge version supports the extension you need. Plugins run with the service user's authority, and dashboard modules run with the operator page's authority. Install only code you trust; they are not sandboxed. Integrity checks do not establish who authored a plugin.
 

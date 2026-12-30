@@ -8,7 +8,7 @@ _El README en inglés es la versión de referencia._
 
 **Amplía Agent Forge con trabajos y pasos de flujos de trabajo reutilizables.**
 
-Este es el repositorio complementario oficial de plugins de [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge). Forge ejecuta los trabajos y registra sus resultados; los plugins amplían las tareas que puede realizar. Este repositorio no es un servicio de flujos de trabajo independiente. Todavía no hay aquí un catálogo de plugins instalables ni versiones publicadas de plugins.
+Instala [GitHub PR Reviewer](github-pr-reviewer/README.md) para obtener una vista previa de las revisiones de solicitudes de cambios en repositorios públicos seleccionados con Agent Forge. Una persona comprueba las pruebas y publica la revisión en GitHub.
 
 <a id="start-here"></a>
 
@@ -19,7 +19,7 @@ Este es el repositorio complementario oficial de plugins de [Agent Forge](https:
 - [Elabora un informe de evidencias de publicación](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) con un ejecutable de Python configurado (protocolo 1). El ejemplo sintético sin conexión informa de las comprobaciones, la etiqueta y los nombres de los artefactos de una revisión fija; no verifica el contenido de los binarios ni publica una versión.
 - [Consulta un manifiesto de instalación de ejemplo](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protocolo 2, código fuente actual). Es un recurso de prueba de Forge, no un plugin publicado.
 
-Estos ejemplos están en el código fuente de Agent Forge, no en un catálogo de plugins instalables de este repositorio. El ejemplo de informe requiere configuración y autorización explícitas por parte del operador.
+El informe de ejemplo y el manifiesto están en el código fuente de Agent Forge. El ejemplo de informe requiere configuración y autorización explícitas por parte del operador.
 
 Comprueba que la versión instalada de Forge admite la extensión que necesitas. Los plugins se ejecutan con los permisos del usuario del servicio, y los módulos del panel con los permisos de la página del operador. Instala solo código de confianza; no se ejecutan en un entorno aislado. Las comprobaciones de integridad no acreditan quién creó un plugin.
 

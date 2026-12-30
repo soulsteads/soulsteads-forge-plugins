@@ -8,7 +8,7 @@ _Le README en anglais est la version de référence._
 
 **Étendez Agent Forge avec des tâches et des étapes de workflow réutilisables.**
 
-Il s’agit du dépôt complémentaire officiel des plugins [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge). Forge exécute les tâches et enregistre leurs résultats ; les plugins élargissent les opérations qu’il peut effectuer. Ce dépôt n’est pas un service de workflow autonome. Il ne propose encore ni catalogue de plugins installables ni versions publiées de plugins.
+Installez [GitHub PR Reviewer](github-pr-reviewer/README.md) pour prévisualiser les revues de pull requests de dépôts publics sélectionnés dans Agent Forge. Une personne vérifie les éléments recueillis et publie la revue sur GitHub.
 
 <a id="start-here"></a>
 
@@ -19,7 +19,7 @@ Il s’agit du dépôt complémentaire officiel des plugins [Agent Forge](https:
 - [Créez un rapport de preuves de publication](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) avec un exécutable Python configuré (protocole 1). Cet exemple synthétique hors ligne présente les preuves de vérifications, du tag et des noms d’artefacts pour une révision figée ; il ne vérifie pas le contenu des binaires et ne publie aucune version.
 - [Consultez un exemple de manifeste d’installation](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protocole 2, code source actuel). Il s’agit d’une fixture de test de Forge, pas d’un plugin publié.
 
-Ces exemples se trouvent dans le code source d’Agent Forge et non dans un catalogue de plugins installables de ce dépôt. L’exemple de rapport nécessite une configuration et une autorisation explicites de l’opérateur.
+Le rapport et le manifeste fournis en exemple se trouvent dans le code source d’Agent Forge. L’exemple de rapport nécessite une configuration et une autorisation explicites de l’opérateur.
 
 Vérifiez que la version installée de Forge prend en charge l’extension recherchée. Les plugins s’exécutent avec les droits de l’utilisateur du service et les modules du tableau de bord avec les droits de la page de l’opérateur. Installez uniquement du code de confiance ; il n’est pas isolé dans un bac à sable. Les vérifications d’intégrité ne permettent pas d’établir l’auteur d’un plugin.
 

@@ -8,7 +8,7 @@ _README berbahasa Inggris adalah versi acuan._
 
 **Perluas Agent Forge dengan job dan langkah alur kerja yang dapat digunakan kembali.**
 
-Ini adalah repositori pendamping resmi untuk plugin [Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge). Forge menjalankan job dan mencatat hasilnya; plugin memperluas pekerjaan yang dapat dilakukannya. Repositori ini bukan layanan alur kerja mandiri. Belum ada katalog plugin yang dapat dipasang atau rilis plugin yang dipublikasikan di sini.
+Pasang [GitHub PR Reviewer](github-pr-reviewer/README.md) untuk melihat pratinjau ulasan pull request di repositori publik pilihan melalui Agent Forge. Pengguna memeriksa bukti dan menerbitkan ulasan di GitHub.
 
 <a id="start-here"></a>
 
@@ -19,7 +19,7 @@ Ini adalah repositori pendamping resmi untuk plugin [Agent Forge](https://github
 - [Buat laporan bukti rilis](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) dengan executable Python yang telah dikonfigurasi (protokol 1). Contoh sintetis luring ini melaporkan bukti pemeriksaan, tag, dan nama artefak untuk revisi yang ditetapkan; contoh ini tidak memverifikasi isi biner atau memublikasikan rilis.
 - [Periksa contoh manifes instalasi](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protokol 2, kode sumber saat ini). Ini adalah fixture pengujian Forge, bukan plugin yang telah dirilis.
 
-Contoh-contoh ini berada dalam kode sumber Agent Forge, bukan dalam katalog plugin yang dapat dipasang dari repositori ini. Contoh laporan memerlukan konfigurasi dan izin eksplisit dari operator.
+Contoh laporan dan manifes tersedia di kode sumber Agent Forge. Contoh laporan memerlukan konfigurasi dan izin eksplisit dari operator.
 
 Pastikan versi Forge yang terpasang mendukung ekstensi yang diperlukan. Plugin berjalan dengan kewenangan pengguna layanan, sedangkan modul dasbor berjalan dengan kewenangan halaman operator. Pasang hanya kode yang Anda percayai; kode tersebut tidak diisolasi dalam sandbox. Pemeriksaan integritas tidak membuktikan siapa pembuat plugin.
 
