@@ -8,14 +8,16 @@
 
 ## GitHub PR Reviewer
 
+**Source-build preview:** GitHub installation and targeted reviews require a Forge build containing [the changes in #130](https://github.com/soulsteads/soulsteads-agent-forge/pull/130), which are not included in v0.4.0 or v0.5.0.
+
 [Install the reviewer and run a preview](github-pr-reviewer/README.md) to review pull requests on selected repositories with your Forge runner. It previews reviews for selected public repositories. A human reviews the evidence and posts any decision directly on GitHub.
 
 ## Start here
 
 - [Explore Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) to learn how jobs, workflows and run history fit together.
-- [Read the current-source plugin guide](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) for extension points, configuration, validation and lifecycle. For the released v0.4.0 contract, use the [tagged plugin guide](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Read the current-source plugin guide](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md) for extension points, configuration, validation and lifecycle. For the released v0.4.0 contract, use the [tagged plugin guide](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
 - [Build a release-evidence report](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) with a configured Python executable (protocol 1). The synthetic offline example reports checks, tag and asset-name evidence for a pinned revision; it does not verify binary contents or publish a release.
-- [Inspect a sample installation manifest](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (protocol 2, current source). This is a Forge test fixture, not a released plugin.
+- [Inspect a sample installation manifest](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protocol 2, current source). This is a Forge test fixture, not a released plugin.
 
 The release report and sample manifest live in Agent Forge's source. The report example requires explicit operator configuration and permission.
 
