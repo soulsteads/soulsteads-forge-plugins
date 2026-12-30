@@ -12,6 +12,10 @@
 
 [Install the reviewer and run a preview](github-pr-reviewer/README.md) to review pull requests on selected repositories with your Forge runner. It previews reviews for selected public repositories. A human reviews the evidence and posts any decision directly on GitHub.
 
+## QA automation preview
+
+[Profile the suite, compare screenshots and assess test variants](qa/README.md) with three Forge plugins. The preview follows the proposed action and expected-result format in [test-plan PR #6](https://github.com/nullbog/soulsteads-test-plan/pull/6) and requires a Forge build containing [image support and workflow installation changes](https://github.com/soulsteads/soulsteads-agent-forge/pull/133).
+
 ## Start here
 
 - [Explore Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) to learn how jobs, workflows and run history fit together.

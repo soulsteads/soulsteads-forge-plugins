@@ -1,0 +1,33 @@
+{
+  "description": "Compare a baseline and observed screenshot.",
+  "enabled": false,
+  "work": {
+    "type": "workflow",
+    "input": {
+      "params": {
+        "forge_images": {
+          "baseline": {},
+          "actual": {}
+        }
+      },
+      "steps": [
+        {
+          "id": "check",
+          "action": {
+            "type": "plugin.qa-visual",
+            "input": {
+              "forge_images": {
+                "$ref": "/params/forge_images"
+              }
+            }
+          }
+        }
+      ],
+      "output": {
+        "report": {
+          "$ref": "/steps/check/output"
+        }
+      }
+    }
+  }
+}
