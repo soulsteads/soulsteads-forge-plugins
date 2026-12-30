@@ -2,11 +2,13 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md)
 
-<!-- English source: README.md at 3562e84668aca4525a16d6e2ee20e2be429dacda (blob 8f65cad7926858be9e5c512b4d309e599ed7c7b2). -->
+<!-- English reference: README.md (blob 8a13c631da5aa9c0bb2674654b82520d0b44f4a4). -->
 
 _英文 README 为权威版本。_
 
 **通过可复用的作业和工作流步骤扩展 Agent Forge。**
+
+**源码构建预览：** 从 GitHub 安装以及针对指定拉取请求的审查，需要包含 [#130 中的变更](https://github.com/soulsteads/soulsteads-agent-forge/pull/130)的 Forge 构建版本。v0.4.0 和 v0.5.0 均不包含这些变更。
 
 安装 [GitHub PR Reviewer](github-pr-reviewer/README.md) 后，可以在 Agent Forge 中预览所选公开仓库的拉取请求审查意见。由人工核对依据并在 GitHub 上发布审查意见。
 

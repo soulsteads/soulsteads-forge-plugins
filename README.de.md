@@ -2,11 +2,13 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md)
 
-<!-- English source: README.md at 3562e84668aca4525a16d6e2ee20e2be429dacda (blob 8f65cad7926858be9e5c512b4d309e599ed7c7b2). -->
+<!-- English reference: README.md (blob 8a13c631da5aa9c0bb2674654b82520d0b44f4a4). -->
 
 _Die englische README ist die maßgebliche Fassung._
 
 **Erweitere Agent Forge mit wiederverwendbaren Jobs und Workflow-Schritten.**
+
+**Vorschau aus dem Quellcode:** Die Installation über GitHub und gezielte Reviews erfordern einen Forge-Build mit [den Änderungen aus #130](https://github.com/soulsteads/soulsteads-agent-forge/pull/130), die in v0.4.0 und v0.5.0 nicht enthalten sind.
 
 Mit [GitHub PR Reviewer](github-pr-reviewer/README.md) kannst du in Agent Forge eine Vorschau für Pull Requests ausgewählter öffentlicher Repositories erstellen. Ein Mensch prüft die Belege und veröffentlicht die Bewertung auf GitHub.
 

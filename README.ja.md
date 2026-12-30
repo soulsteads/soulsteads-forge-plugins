@@ -2,11 +2,13 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md)
 
-<!-- English source: README.md at 3562e84668aca4525a16d6e2ee20e2be429dacda (blob 8f65cad7926858be9e5c512b4d309e599ed7c7b2). -->
+<!-- English reference: README.md (blob 8a13c631da5aa9c0bb2674654b82520d0b44f4a4). -->
 
 _英語版 README が正本です。_
 
 **再利用可能なジョブとワークフローのステップで Agent Forge を拡張します。**
+
+**ソースビルドのプレビュー:** GitHub からのインストールと対象を指定したレビューには、[#130 の変更](https://github.com/soulsteads/soulsteads-agent-forge/pull/130)を含む Forge ビルドが必要です。これらの変更は v0.4.0 と v0.5.0 には含まれていません。
 
 Agent Forge に [GitHub PR Reviewer](github-pr-reviewer/README.md) をインストールすると、選択した公開リポジトリのプルリクエストに対するレビュー案を確認できます。根拠を確認して GitHub に投稿するのは人間です。
 

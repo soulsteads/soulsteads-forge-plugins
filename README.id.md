@@ -2,11 +2,13 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md)
 
-<!-- English source: README.md at 3562e84668aca4525a16d6e2ee20e2be429dacda (blob 8f65cad7926858be9e5c512b4d309e599ed7c7b2). -->
+<!-- English reference: README.md (blob 8a13c631da5aa9c0bb2674654b82520d0b44f4a4). -->
 
 _README berbahasa Inggris adalah versi acuan._
 
 **Perluas Agent Forge dengan job dan langkah alur kerja yang dapat digunakan kembali.**
+
+**Pratinjau dari kode sumber:** Instalasi melalui GitHub dan ulasan tertarget memerlukan build Forge yang mencakup [perubahan #130](https://github.com/soulsteads/soulsteads-agent-forge/pull/130), yang belum tersedia di v0.4.0 maupun v0.5.0.
 
 Pasang [GitHub PR Reviewer](github-pr-reviewer/README.md) untuk melihat pratinjau ulasan pull request di repositori publik pilihan melalui Agent Forge. Pengguna memeriksa bukti dan menerbitkan ulasan di GitHub.
 

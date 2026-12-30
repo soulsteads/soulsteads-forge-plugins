@@ -2,11 +2,13 @@
 
 🌐 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md)
 
-<!-- English source: README.md at 3562e84668aca4525a16d6e2ee20e2be429dacda (blob 8f65cad7926858be9e5c512b4d309e599ed7c7b2). -->
+<!-- English reference: README.md (blob 8a13c631da5aa9c0bb2674654b82520d0b44f4a4). -->
 
 _O README em inglês é a versão de referência._
 
 **Amplie o Agent Forge com tarefas e etapas de fluxos de trabalho reutilizáveis.**
+
+**Prévia a partir do código-fonte:** A instalação pelo GitHub e as revisões direcionadas exigem uma compilação do Forge que inclua [as alterações de #130](https://github.com/soulsteads/soulsteads-agent-forge/pull/130), ausentes nas versões v0.4.0 e v0.5.0.
 
 Instale o [GitHub PR Reviewer](github-pr-reviewer/README.md) para visualizar propostas de revisão de pull requests em repositórios públicos selecionados no Agent Forge. Uma pessoa confere as evidências e publica a revisão no GitHub.
 

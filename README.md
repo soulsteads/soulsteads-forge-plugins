@@ -8,6 +8,8 @@
 
 ## GitHub PR Reviewer
 
+**Source-build preview:** GitHub installation and targeted reviews require a Forge build containing [the changes in #130](https://github.com/soulsteads/soulsteads-agent-forge/pull/130), which are not included in v0.4.0 or v0.5.0.
+
 [Install the reviewer and run a preview](github-pr-reviewer/README.md) to review pull requests on selected repositories with your Forge runner. It previews reviews for selected public repositories. A human reviews the evidence and posts any decision directly on GitHub.
 
 ## Start here
