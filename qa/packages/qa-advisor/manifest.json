@@ -1,0 +1,35 @@
+{
+  "id": "qa-advisor",
+  "version": "0.1.0",
+  "api_version": "v2",
+  "description": "Draft a test or diagnose an observation using the configured qa model.",
+  "capabilities": [
+    "qa-advisor"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "runtime": {
+    "executable": "script:main",
+    "timeout_seconds": 90
+  },
+  "contributions": [
+    {
+      "kind": "workflow",
+      "id": "suggest"
+    }
+  ],
+  "resource_declarations": [
+    {
+      "kind": "script",
+      "id": "main",
+      "path": "qa-advisor",
+      "digest": "sha256:6b8950353d1c757e4fd2ab3ad679cd7028e13bc3d6b22038562c73234ceccada"
+    },
+    {
+      "kind": "workflow",
+      "id": "suggest",
+      "path": "workflow.json",
+      "digest": "sha256:e2de5253dfc24cb82b68ea57594c99eba4f00533765c18b2061c643d8bd9087d"
+    }
+  ]
+}

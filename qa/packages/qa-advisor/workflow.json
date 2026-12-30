@@ -1,0 +1,52 @@
+{
+  "description": "Draft a test or diagnose an observation using the configured qa model.",
+  "enabled": false,
+  "work": {
+    "type": "workflow",
+    "input": {
+      "params": {
+        "mode": "plan",
+        "facts": {}
+      },
+      "steps": [
+        {
+          "id": "check",
+          "action": {
+            "type": "plugin.qa-advisor",
+            "input": {
+              "mode": {
+                "$ref": "/params/mode"
+              },
+              "facts": {
+                "$ref": "/params/facts"
+              }
+            }
+          }
+        },
+        {
+          "id": "draft",
+          "needs": [
+            "check"
+          ],
+          "action": {
+            "type": "model",
+            "input": {
+              "model": "qa",
+              "prompt": {
+                "$ref": "/steps/check/output/prompt"
+              }
+            }
+          }
+        }
+      ],
+      "output": {
+        "report": {
+          "draft": {
+            "$ref": "/steps/draft/output/text"
+          },
+          "review_required": true
+        }
+      }
+    }
+  }
+}

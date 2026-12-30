@@ -1,0 +1,35 @@
+{
+  "id": "qa-suite",
+  "version": "0.1.0",
+  "api_version": "v2",
+  "description": "Evaluate the proposed suite plan against reviewed variant evidence.",
+  "capabilities": [
+    "qa-suite"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "runtime": {
+    "executable": "script:main",
+    "timeout_seconds": 90
+  },
+  "contributions": [
+    {
+      "kind": "workflow",
+      "id": "assess"
+    }
+  ],
+  "resource_declarations": [
+    {
+      "kind": "script",
+      "id": "main",
+      "path": "qa-suite",
+      "digest": "sha256:a26268d641bd0b82445d69eec31c877fc4deb761f859cb75491b3d2f6b2842c9"
+    },
+    {
+      "kind": "workflow",
+      "id": "assess",
+      "path": "workflow.json",
+      "digest": "sha256:055c3948fbe6c0bff408cc7de28cfe6c611466b4c4c4dcb93edeb53433c99209"
+    }
+  ]
+}

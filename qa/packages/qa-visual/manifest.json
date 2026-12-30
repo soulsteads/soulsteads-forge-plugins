@@ -1,0 +1,35 @@
+{
+  "id": "qa-visual",
+  "version": "0.1.0",
+  "api_version": "v2",
+  "description": "Compare a baseline and observed screenshot.",
+  "capabilities": [
+    "qa-visual"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "runtime": {
+    "executable": "script:main",
+    "timeout_seconds": 90
+  },
+  "contributions": [
+    {
+      "kind": "workflow",
+      "id": "compare"
+    }
+  ],
+  "resource_declarations": [
+    {
+      "kind": "script",
+      "id": "main",
+      "path": "qa-visual",
+      "digest": "sha256:d48f6d234c1e993903418005c6ca307f3c58a1018b5c74d717a8cb69c8c65cb7"
+    },
+    {
+      "kind": "workflow",
+      "id": "compare",
+      "path": "workflow.json",
+      "digest": "sha256:29a01f300551684e6eea1070ad4a37430e5b5bb31e06e65b4fc6618c5f25f03b"
+    }
+  ]
+}

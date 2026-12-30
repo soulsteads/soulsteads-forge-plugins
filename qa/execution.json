@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "bindings": [
+    {
+      "test_id": "HARNESS-RUN-01",
+      "step": 2,
+      "action": "Enumerate named source headings and independently compare their unique IDs with manifest entries, generated case files and the index.",
+      "runner": "inventory",
+      "assertion": "same-identifiers",
+      "evidence": [
+        "inventory-json"
+      ],
+      "expected": "Every unique source case ID has one manifest entry, one generated case and one index reference. Extra or duplicate IDs are identified explicitly."
+    },
+    {
+      "test_id": "FORGE-01",
+      "step": 3,
+      "action": "Inspect empty Overview.",
+      "runner": "qa-visual",
+      "assertion": "exact-rgba",
+      "evidence": [
+        "baseline",
+        "actual",
+        "comparison"
+      ],
+      "expected": "The empty Overview guides the operator toward creating or importing the first workflow."
+    },
+    {
+      "test_id": "HOME-01",
+      "step": 1,
+      "action": "Create worker Home.",
+      "runner": "home-create",
+      "assertion": "tracked-editable-files",
+      "evidence": [
+        "file-digests",
+        "creation-path"
+      ],
+      "expected": "The worker Home is created at the selected location with the expected readable, editable, Git-tracked files."
+    },
+    {
+      "test_id": "HOME-01",
+      "step": 2,
+      "action": "Create reviewer Home.",
+      "runner": "home-create",
+      "assertion": "tracked-editable-files",
+      "evidence": [
+        "file-digests",
+        "creation-path"
+      ],
+      "expected": "The reviewer Home resides at its own location and shows the intended reviewer identity and files."
+    }
+  ]
+}
