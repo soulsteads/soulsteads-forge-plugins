@@ -1,0 +1,11 @@
+{
+  "app_id": 123456,
+  "repositories": {
+    "soulsteads/soulsteads-agent-forge": {
+      "branches": ["main"]
+    },
+    "soulsteads/soulsteads-forge-plugins": {
+      "branches": ["main"]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "github-pr-reviewer",
+  "version": "0.2.0",
+  "api_version": "v2",
+  "description": "Review selected GitHub pull requests with a Forge runner.",
+  "capabilities": [
+    "github-pr-review"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "runtime": {
+    "executable": "script:main",
+    "timeout_seconds": 300
+  },
+  "contributions": [
+    {
+      "kind": "workflow",
+      "id": "review-d56f7e72e5a5"
+    },
+    {
+      "kind": "cli",
+      "id": "pending",
+      "metadata": {
+        "command_path": [
+          "pending"
+        ],
+        "description": "Check for reviewable changes without running an agent."
+      }
+    }
+  ],
+  "resource_declarations": [
+    {
+      "kind": "script",
+      "id": "main",
+      "path": "reviewer",
+      "digest": "sha256:644bc530022be2780ec4c8ca85ce971a664daa6694a121429db62c3aa04c381a"
+    },
+    {
+      "kind": "workflow",
+      "id": "review-d56f7e72e5a5",
+      "path": "review.json",
+      "digest": "sha256:d56f7e72e5a595ecfb6e79c91a81f6f2367c0874cab7df2cf1827d1acc644774"
+    }
+  ]
+}
