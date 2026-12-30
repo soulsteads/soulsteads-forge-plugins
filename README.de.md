@@ -15,9 +15,9 @@ Dies ist das offizielle Begleit-Repository für [Agent Forge](https://github.com
 ## Hier starten
 
 - [Agent Forge erkunden](https://github.com/soulsteads/soulsteads-agent-forge) und erfahren, wie Jobs, Workflows und der Ausführungsverlauf zusammenhängen.
-- [Die Plugin-Anleitung zum aktuellen Quellcode lesen](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) für Erweiterungspunkte, Konfiguration, Validierung und Lebenszyklus. Für den Vertrag der veröffentlichten Version v0.4.0 gilt [die Plugin-Anleitung zur getaggten Version](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Die Plugin-Anleitung zum aktuellen Quellcode lesen](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md) für Erweiterungspunkte, Konfiguration, Validierung und Lebenszyklus. Für den Vertrag der veröffentlichten Version v0.4.0 gilt [die Plugin-Anleitung zur getaggten Version](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
 - [Einen Bericht mit Release-Nachweisen erstellen](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) mit einer konfigurierten ausführbaren Python-Datei (Protokoll 1). Das synthetische Offline-Beispiel dokumentiert Prüfungen, Tag und Artefaktnamen für eine festgelegte Revision; es prüft weder Binärdateiinhalte noch veröffentlicht es ein Release.
-- [Ein Beispiel für ein Installationsmanifest ansehen](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (Protokoll 2, aktueller Quellcode). Dies ist eine Forge-Testfixture, kein veröffentlichtes Plugin.
+- [Ein Beispiel für ein Installationsmanifest ansehen](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (Protokoll 2, aktueller Quellcode). Dies ist eine Forge-Testfixture, kein veröffentlichtes Plugin.
 
 Diese Beispiele befinden sich im Quellcode von Agent Forge, nicht in einem installierbaren Plugin-Katalog hier. Das Berichtsbeispiel erfordert ausdrückliche Konfiguration und Erlaubnis durch den Betreiber.
 

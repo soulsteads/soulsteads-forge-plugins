@@ -15,9 +15,9 @@ _英語版 README が正本です。_
 ## まずはこちら
 
 - [Agent Forge を確認する](https://github.com/soulsteads/soulsteads-agent-forge)：ジョブ、ワークフロー、実行履歴の関係を理解できます。
-- [現行ソースのプラグインガイドを読む](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md)：拡張ポイント、設定、検証、ライフサイクルを確認できます。リリース済み v0.4.0 の仕様については[タグ付きのプラグインガイド](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md)を参照してください。
+- [現行ソースのプラグインガイドを読む](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md)：拡張ポイント、設定、検証、ライフサイクルを確認できます。リリース済み v0.4.0 の仕様については[タグ付きのプラグインガイド](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md)を参照してください。
 - [リリース証跡レポートを作成する](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md)：設定済みの Python 実行ファイルを使用します（プロトコル 1）。この合成データを使ったオフライン例は、固定リビジョンのチェック、タグ、成果物名に関する証跡を報告します。バイナリの内容を検証したり、リリースを公開したりするものではありません。
-- [インストールマニフェストの例を確認する](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json)（プロトコル 2、現行ソース）。これは Forge のテスト用フィクスチャであり、リリース済みプラグインではありません。
+- [インストールマニフェストの例を確認する](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json)（プロトコル 2、現行ソース）。これは Forge のテスト用フィクスチャであり、リリース済みプラグインではありません。
 
 これらの例は Agent Forge のソースにあり、このリポジトリにインストール可能なプラグインカタログとして存在するわけではありません。レポート例には、オペレーターによる明示的な設定と許可が必要です。
 

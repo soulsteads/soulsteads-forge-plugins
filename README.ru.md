@@ -15,9 +15,9 @@ _Англоязычный README является эталонной верси�
 ## С чего начать
 
 - [Изучите Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) чтобы понять, как связаны задания, рабочие процессы и история запусков.
-- [Прочитайте руководство по плагинам для текущего исходного кода](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) о точках расширения, настройке, проверке и жизненном цикле. Контракт выпущенной версии v0.4.0 описан в [руководстве по плагинам для соответствующего тега](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Прочитайте руководство по плагинам для текущего исходного кода](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md) о точках расширения, настройке, проверке и жизненном цикле. Контракт выпущенной версии v0.4.0 описан в [руководстве по плагинам для соответствующего тега](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
 - [Создайте отчёт со свидетельствами готовности релиза](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) с помощью настроенного исполняемого файла Python (протокол 1). Этот синтетический автономный пример сообщает о проверках, теге и именах артефактов для фиксированной ревизии; содержимое двоичных файлов не проверяется, релиз не публикуется.
-- [Посмотрите пример установочного манифеста](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (протокол 2, текущий исходный код). Это тестовая фикстура Forge, а не выпущенный плагин.
+- [Посмотрите пример установочного манифеста](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (протокол 2, текущий исходный код). Это тестовая фикстура Forge, а не выпущенный плагин.
 
 Эти примеры находятся в исходном коде Agent Forge, а не в каталоге устанавливаемых плагинов данного репозитория. Для примера отчёта необходимы явная настройка и разрешение оператора.
 

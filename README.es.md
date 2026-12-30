@@ -15,9 +15,9 @@ Este es el repositorio complementario oficial de plugins de [Agent Forge](https:
 ## Empieza aquí
 
 - [Explora Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) para entender cómo se relacionan los trabajos, los flujos de trabajo y el historial de ejecuciones.
-- [Lee la guía de plugins del código fuente actual](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) para conocer los puntos de extensión, la configuración, la validación y el ciclo de vida. Para el contrato de la versión publicada v0.4.0, consulta [la guía de plugins de esa versión etiquetada](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Lee la guía de plugins del código fuente actual](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md) para conocer los puntos de extensión, la configuración, la validación y el ciclo de vida. Para el contrato de la versión publicada v0.4.0, consulta [la guía de plugins de esa versión etiquetada](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
 - [Elabora un informe de evidencias de publicación](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) con un ejecutable de Python configurado (protocolo 1). El ejemplo sintético sin conexión informa de las comprobaciones, la etiqueta y los nombres de los artefactos de una revisión fija; no verifica el contenido de los binarios ni publica una versión.
-- [Consulta un manifiesto de instalación de ejemplo](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (protocolo 2, código fuente actual). Es un recurso de prueba de Forge, no un plugin publicado.
+- [Consulta un manifiesto de instalación de ejemplo](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protocolo 2, código fuente actual). Es un recurso de prueba de Forge, no un plugin publicado.
 
 Estos ejemplos están en el código fuente de Agent Forge, no en un catálogo de plugins instalables de este repositorio. El ejemplo de informe requiere configuración y autorización explícitas por parte del operador.
 

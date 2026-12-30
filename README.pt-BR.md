@@ -15,9 +15,9 @@ Este é o repositório complementar oficial de plugins do [Agent Forge](https://
 ## Comece aqui
 
 - [Explore o Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) para entender como tarefas, fluxos de trabalho e históricos de execução se relacionam.
-- [Leia o guia de plugins do código-fonte atual](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) para conhecer pontos de extensão, configuração, validação e ciclo de vida. Para o contrato da versão publicada v0.4.0, consulte [o guia de plugins da versão marcada com a tag](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Leia o guia de plugins do código-fonte atual](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md) para conhecer pontos de extensão, configuração, validação e ciclo de vida. Para o contrato da versão publicada v0.4.0, consulte [o guia de plugins da versão marcada com a tag](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
 - [Crie um relatório de evidências de lançamento](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) com um executável Python configurado (protocolo 1). O exemplo sintético offline apresenta evidências de verificações, tag e nomes de artefatos relativas a uma revisão fixa; não verifica o conteúdo dos binários nem publica um lançamento.
-- [Examine um manifesto de instalação de exemplo](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (protocolo 2, código-fonte atual). Trata-se de um recurso de teste do Forge, não de um plugin publicado.
+- [Examine um manifesto de instalação de exemplo](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protocolo 2, código-fonte atual). Trata-se de um recurso de teste do Forge, não de um plugin publicado.
 
 Esses exemplos estão no código-fonte do Agent Forge, não em um catálogo de plugins instaláveis neste repositório. O exemplo de relatório exige configuração e autorização explícitas do operador.
 

@@ -15,9 +15,9 @@ Ini adalah repositori pendamping resmi untuk plugin [Agent Forge](https://github
 ## Mulai di sini
 
 - [Jelajahi Agent Forge](https://github.com/soulsteads/soulsteads-agent-forge) untuk memahami hubungan antara job, alur kerja, dan riwayat eksekusi.
-- [Baca panduan plugin dari kode sumber saat ini](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/docs/plugins.md) untuk mempelajari titik ekstensi, konfigurasi, validasi, dan siklus hidup. Untuk kontrak rilis v0.4.0, gunakan [panduan plugin pada tag rilis](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
+- [Baca panduan plugin dari kode sumber saat ini](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/docs/plugins.md) untuk mempelajari titik ekstensi, konfigurasi, validasi, dan siklus hidup. Untuk kontrak rilis v0.4.0, gunakan [panduan plugin pada tag rilis](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/docs/plugins.md).
 - [Buat laporan bukti rilis](https://github.com/soulsteads/soulsteads-agent-forge/blob/v0.4.0/examples/release-readiness-report/README.md) dengan executable Python yang telah dikonfigurasi (protokol 1). Contoh sintetis luring ini melaporkan bukti pemeriksaan, tag, dan nama artefak untuk revisi yang ditetapkan; contoh ini tidak memverifikasi isi biner atau memublikasikan rilis.
-- [Periksa contoh manifes instalasi](https://github.com/soulsteads/soulsteads-agent-forge/blob/4cf519c2f5d73ed8164069d82534811218fe6402/tests/fixtures/demo-plugin/manifest.json) (protokol 2, kode sumber saat ini). Ini adalah fixture pengujian Forge, bukan plugin yang telah dirilis.
+- [Periksa contoh manifes instalasi](https://github.com/soulsteads/soulsteads-agent-forge/blob/main/tests/fixtures/demo-plugin/manifest.json) (protokol 2, kode sumber saat ini). Ini adalah fixture pengujian Forge, bukan plugin yang telah dirilis.
 
 Contoh-contoh ini berada dalam kode sumber Agent Forge, bukan dalam katalog plugin yang dapat dipasang dari repositori ini. Contoh laporan memerlukan konfigurasi dan izin eksplisit dari operator.
 
