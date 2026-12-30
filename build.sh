@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# This repository currently contains the collection documentation, not plugins.
+# Validate the collection documentation and shared build inputs.
 set -euo pipefail
 ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source "$ROOT/vendor/soulsteads-build/build-common.sh"
 platform_build_parse "$@"
 if [[ "$PLATFORM_BUILD_HELP" == 1 ]]; then
     printf '%s\n' 'Usage: ./build.sh [--help]' \
-        'Validate the collection documentation and legal files. No plugin is installable yet; --install-dir is unsupported.'
+        'Validate the collection documentation and legal files. Build plugins with their documented commands.'
     exit 0
 fi
 if [[ -n "$PLATFORM_BUILD_INSTALL_DIR" ]]; then
-    printf '%s\n' 'No installable plugin artifact is defined in this collection; --install-dir is unsupported.' >&2
+    printf '%s\n' 'Use the plugin-specific install instructions; the collection build does not install plugins.' >&2
     exit 1
 fi
 # Verify the separately reviewed source-only build bundle before validating docs.
@@ -27,4 +27,4 @@ if ! grep -q '^# ' "$ROOT/README.md"; then
     printf '%s\n' 'README.md needs a collection title.' >&2
     exit 1
 fi
-printf '%s\n' 'Collection documentation and legal files validated. No plugin artifact to compile or install.'
+printf '%s\n' 'Collection documentation and legal files validated.'

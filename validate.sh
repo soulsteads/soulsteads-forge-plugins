@@ -8,3 +8,4 @@ bash -n validate.sh
 test -s LICENSE
 grep -q '^# ' README.md
 if [[ -x ./build.sh ]]; then ./build.sh; fi
+python3 -B -m unittest discover -s github-pr-reviewer/tests
