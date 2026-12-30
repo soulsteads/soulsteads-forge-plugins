@@ -7,12 +7,13 @@ Find which features changed, review the expected result of each action, collect 
 | `qa-suite` | Profiles committed checkouts, prepares scoped records, and evaluates submitted evidence | Python 3.11+, Git, Linux |
 | `qa-visual` | Compares two images pixel by pixel, preserving both inputs and a difference image when applicable | Pillow 10 or newer for the service’s Python 3 |
 | `qa-advisor` | Asks a configured model to draft missing tests or analyze a defect | A configured Forge model alias named `qa` |
+| `qa-review` | Previews a failed observation for diagnosis; the separate Harness workflow is deferred | Local evidence; future qualified Harness profile |
 
 This preview uses [the proposed test plan](https://github.com/nullbog/soulsteads-test-plan/pull/6) at `a1061dd`. It preserves **313 cases, 1,651 action and expected-result pairs, and 506 separately reported variants**. The earlier [qa-plan proposal](https://github.com/soulsteads/soulsteads-forge-plugins/pull/8) covers repository validation and an older plan. Keep their campaign data separate.
 
 ## First run
 
-The current evidence-only pilot can prepare and assess records offline without launching products, opening a browser, or contacting Forge. The separate packaged Forge workflow definitions (including advisor and visual comparison) remain default-disabled. Manually enabling those workflows can submit model requests or process imported images; the offline CLI preview does not disable those independent service functions. Do not enable them until runtime isolation, evidence transfer and approval boundaries are independently qualified.
+The current evidence-only pilot can prepare and assess records offline without launching products, opening a browser, or contacting Forge. The separate packaged Forge workflow definitions (including advisor, review and visual comparison) remain default-disabled. Manually enabling those workflows can submit model requests or process imported images; the offline CLI preview does not disable those independent service functions. Do not enable them until runtime isolation, evidence transfer and approval boundaries are independently qualified.
 
 From the Forge Plugins repository root:
 
@@ -45,7 +46,7 @@ Fill the generated template with the actual fixture, lane, roles, device, and ex
 
 The static inventory check for HARNESS-RUN-01 can compare the locked plan's committed identifiers using read-only Git commands. Supply `builds.plan` equal to the pinned plan revision and the corresponding scoped receipts. Product execution, browser automation and service-backed visual import are deferred; the package rejects their execution flags. You can attach independently captured images and record observations manually. A screenshot or pixel match does not prove that the expected behavior was satisfied.
 
-The prototype Home fixture and visual workflow source remain available for later independently qualified execution. The local foreground command writes an immutable-by-digest record snapshot and a private full report; it does not dispatch Forge work.
+The prototype Home fixture, [Forge browser journey](BROWSER.md), visual and review workflow source remain available for later independently qualified execution. The local foreground command writes an immutable-by-digest record snapshot and a private full report; it does not dispatch Forge work.
 
 ## Review results and defects
 

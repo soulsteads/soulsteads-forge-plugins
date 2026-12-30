@@ -1,0 +1,35 @@
+{
+  "id": "qa-review",
+  "version": "0.2.0",
+  "api_version": "v2",
+  "description": "Review a failed observation with a read-only Harness profile.",
+  "capabilities": [
+    "qa-review"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "runtime": {
+    "executable": "script:main",
+    "timeout_seconds": 90
+  },
+  "contributions": [
+    {
+      "kind": "workflow",
+      "id": "diagnose"
+    }
+  ],
+  "resource_declarations": [
+    {
+      "kind": "script",
+      "id": "main",
+      "path": "qa-review",
+      "digest": "sha256:17dfc7b788610dbd1a18d7b6e5b79549d556f538a42ef02893f40c59f61f140e"
+    },
+    {
+      "kind": "workflow",
+      "id": "diagnose",
+      "path": "workflow.json",
+      "digest": "sha256:4fe25f1ad16ebb611ae573efdee2393c3d23248466444f8a033c7edfd716287b"
+    }
+  ]
+}

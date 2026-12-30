@@ -49,5 +49,47 @@
       ],
       "expected": "The reviewer Home resides at its own location and shows the intended reviewer identity and files."
     }
+  ],
+  "journeys": [
+    {
+      "test_id": "FORGE-01",
+      "runner": "forge-browser",
+      "observations": [
+        {
+          "step": 1,
+          "action": "Initialize Forge/PostgreSQL.",
+          "expected": "The disposable Forge instance initializes with the intended PostgreSQL database and produces a live setup outcome."
+        },
+        {
+          "step": 2,
+          "action": "Sign in.",
+          "expected": "The owner or operator reaches the signed-in Forge workspace."
+        },
+        {
+          "step": 3,
+          "action": "Inspect empty Overview.",
+          "expected": "The empty Overview guides the operator toward creating or importing the first workflow."
+        },
+        {
+          "step": 4,
+          "action": "Import release-readiness with dry-run.",
+          "expected": "Dry-run validation identifies release-readiness and its proposed workflow definition, with the import or commit step clearly distinguished."
+        },
+        {
+          "step": 5,
+          "action": "Open Workflows and run workflow.",
+          "expected": "After the documented import completes, Workflows exposes the selected definition and starts a run with a stable ID."
+        },
+        {
+          "step": 6,
+          "action": "Inspect run detail.",
+          "expected": "Run detail shows that ID, its steps, captured output and evidence, and the observed terminal status."
+        }
+      ],
+      "negative_recovery": "- Preview/dry-run bundle, cancel invalid harmless parameter and verify no unexpected run; correct and re-run supported fixture, compare exact final report.",
+      "pass_criteria": "- Empty state leads to import/create first workflow.\n- Workflow table has explicit Open/Run.\n- Run detail shows steps, output, evidence, terminal status.",
+      "fail_criteria": "- Create schedule appears before workflow exists as primary path.\n- Run hidden behind workflow name only.\n- Operations raw JSON is the obvious path.",
+      "cleanup": "- Stop only disposable Forge/database after preserving run and receipts; no real release actions."
+    }
   ]
 }

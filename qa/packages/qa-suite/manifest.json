@@ -1,6 +1,6 @@
 {
   "id": "qa-suite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "v2",
   "description": "Evaluate the proposed suite plan against reviewed variant evidence.",
   "capabilities": [
@@ -23,7 +23,7 @@
       "kind": "script",
       "id": "main",
       "path": "qa-suite",
-      "digest": "sha256:d5de8a39a8d3ef780f845301d58afec804243d0f841f0e65948167980c51abde"
+      "digest": "sha256:642177337e784a39900e72a14b05b29606a7afd967e16fe2a007d85b976ab9d3"
     },
     {
       "kind": "workflow",

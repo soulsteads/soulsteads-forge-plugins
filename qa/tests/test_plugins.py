@@ -49,7 +49,7 @@ def invoke(plugin, body, **context):
 
 class Packages(unittest.TestCase):
     def test_manifests_bind_executables_and_sources(self):
-        for plugin in ("qa-suite", "qa-advisor", "qa-visual"):
+        for plugin in ("qa-suite", "qa-advisor", "qa-visual", "qa-review"):
             folder = PACK / plugin
             manifest = suite.read(folder / "manifest.json")
             self.assertFalse(suite.read(folder / "workflow.json")["enabled"])
@@ -65,6 +65,35 @@ class Packages(unittest.TestCase):
                         self.assertEqual(source.read_bytes(), archive.read(name))
         self.assertEqual(suite.LOCK, suite.read(HERE / "plan.lock.json"))
         self.assertEqual(suite.RULES, suite.read(HERE / "execution.json"))
+
+    def test_review_has_a_fixed_read_only_profile_and_bounded_inputs(self):
+        flow = suite.read(PACK / "qa-review/workflow.json")["work"]["input"]
+        task = flow["steps"][1]["action"]
+        self.assertEqual(task["type"], "harness")
+        self.assertEqual(task["input"]["profile"], "qa-reviewer")
+        self.assertEqual(task["input"]["permissions"], "read-only")
+        facts = {
+            "case": "FORGE-01",
+            "reproduction": ["Sign in"],
+            "expected": "Overview",
+            "actual": "Disconnected",
+            "snapshot": "a" * 64,
+            "evidence": ["b" * 64],
+            "changed_files": [],
+        }
+        raw = json.dumps(facts)
+        output = invoke("qa-review", {"facts": raw})["output"]
+        self.assertEqual(
+            output, {"defect": facts, "fingerprint": suite.digest(raw.encode())}
+        )
+        for invalid in (
+            {"evidence": []},
+            {"actual": "x" * 24001},
+            {"command": "untrusted"},
+            {"snapshot": "abc"},
+        ):
+            with self.assertRaises(subprocess.CalledProcessError):
+                invoke("qa-review", {"facts": json.dumps({**facts, **invalid})})
 
     def test_advisor_is_a_prompt_only(self):
         result = invoke(
@@ -257,6 +286,107 @@ class Campaign(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "Prepared profile digest changed"):
             suite.assess(self.path, forged)
+
+    def test_first_workflow_links_must_be_in_the_initial_viewport(self):
+        from browser_check import initial_action
+
+        view = {"width": 1280, "height": 720}
+        create = {
+            "count": 1,
+            "label": "Create workflow",
+            "href": "#/workflows?mode=new",
+            "visible": True,
+            "box": {"x": 20, "y": 30, "width": 140, "height": 40},
+        }
+        self.assertTrue(initial_action(create, view, "Create workflow", create["href"]))
+        for action in (
+            {**create, "label": "Create schedule"},
+            {**create, "href": "#/schedules"},
+            {**create, "count": 2},
+            {**create, "visible": False},
+            {**create, "box": {**create["box"], "y": 700}},
+            {**create, "box": {**create["box"], "x": -1}},
+            {**create, "box": {**create["box"], "width": 0}},
+            {**create, "box": {**create["box"], "height": 0}},
+            {**create, "box": None},
+        ):
+            self.assertFalse(
+                initial_action(action, view, "Create workflow", create["href"])
+            )
+        imported = {**create, "label": "Import workflow", "href": "#/transfer"}
+        self.assertTrue(initial_action(imported, view, "Import workflow", "#/transfer"))
+        self.assertFalse(
+            initial_action({**imported, "count": 0}, view, "Import workflow", "#/transfer")
+        )
+
+    def test_browser_flags_rejected_before_any_fixture_or_inventory(self):
+        for browser, chrome in (("binary", None), (None, "chromium"), ("binary", "chromium")):
+            args = argparse.Namespace(
+                actual=None, baseline=None, forge_browser=browser, chromium=chrome,
+                plan_checkout="read-only-plan", home_checkout=None,
+            )
+            with (
+                patch("browser_check.browse", side_effect=AssertionError) as launch,
+                patch.object(cli, "execute", side_effect=AssertionError) as inventory,
+                self.assertRaisesRegex(ValueError, "await independent qualification"),
+            ):
+                cli.check_ready(self.path, args)
+            launch.assert_not_called()
+            inventory.assert_not_called()
+
+    def test_review_preview_uses_pinned_evidence_and_never_dispatches(self):
+        import handoff
+
+        rec = self.record("FORGE-01")
+        rec["observations"][2].update(result="fail", actual="Create schedule")
+        rec["defect"] = "first-visit"
+        batch = {
+            "revision": suite.LOCK["revision"],
+            "campaign": "campaign",
+            "profile": suite.digest(suite.encode(self.profile)),
+            "changed": self.profile["changed"],
+            "impacted": self.profile["impacted"],
+            "records": [rec],
+        }
+        key = suite.digest(suite.encode(batch))
+        suite.write(self.path / "snapshots" / (key + ".json"), batch)
+        # The offline review preview must not trust a mutable report or access Forge.
+        (self.path / "reports").mkdir()
+        suite.write(self.path / "reports" / (key + ".json"), {"defects": [{"actual": "edited"}]})
+        with (
+            patch.object(cli, "forge", side_effect=AssertionError) as forge,
+            patch.object(cli, "workflow", side_effect=AssertionError) as workflow,
+            patch.object(handoff, "file_bug", side_effect=AssertionError) as file,
+        ):
+            def call(**kwargs):
+                defaults = {
+                    "snapshot": key, "action": "review", "submit": False,
+                    "defect_index": 0, "confirm": False, "project": "QA",
+                    "actor": "reviewer",
+                }
+                return handoff.handle(
+                    self.path, argparse.Namespace(**{**defaults, **kwargs}),
+                    cli.defects, forge, workflow,
+                )
+
+            preview = call()
+            self.assertEqual(preview["preview"]["actual"], "Create schedule")
+            self.assertFalse(preview["submitted"])
+            with self.assertRaises(ValueError):
+                call(defect_index=-1)
+            for flags in (
+                {"submit": True},
+                {"action": "file"},
+                {"action": "file", "confirm": True},
+            ):
+                with self.assertRaisesRegex(ValueError, "await independent qualification"):
+                    call(**flags)
+            (self.path / "proof" / self.ref).write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                call()
+        forge.assert_not_called()
+        workflow.assert_not_called()
+        file.assert_not_called()
 
     def test_profile_tracks_commits_and_preserves_plan(self):
         repo = self.root / "soulsteads-agent-forge"

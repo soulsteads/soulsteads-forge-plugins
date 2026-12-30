@@ -1,6 +1,6 @@
 {
   "id": "qa-advisor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "v2",
   "description": "Draft a test or diagnose an observation using the configured qa model.",
   "capabilities": [
@@ -23,7 +23,7 @@
       "kind": "script",
       "id": "main",
       "path": "qa-advisor",
-      "digest": "sha256:6b8950353d1c757e4fd2ab3ad679cd7028e13bc3d6b22038562c73234ceccada"
+      "digest": "sha256:a59d1c645f0bbf1f9a372819f84ff012a33bad6001ff5558abf430e321d519c5"
     },
     {
       "kind": "workflow",

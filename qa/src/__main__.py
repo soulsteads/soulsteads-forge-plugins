@@ -22,6 +22,8 @@ def handle(req):
         from visual import SCHEMA, compare
 
         execute = compare
+    elif PLUGIN == "qa-review":
+        from review import SCHEMA, execute
     elif PLUGIN == "qa-advisor":
         from advisor import SCHEMA, execute
     else:
@@ -32,6 +34,7 @@ def handle(req):
             "description": {
                 "qa-visual": "Compare screenshots",
                 "qa-advisor": "Prepare a draft for review",
+                "qa-review": "Prepare a bounded defect for independent review",
                 "qa-suite": "Assess the proposed test plan",
             }[PLUGIN],
         }
