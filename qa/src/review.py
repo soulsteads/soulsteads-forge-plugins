@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 
+MAX_CONTEXT = 6000
 SCHEMA = {
     "type": "object",
     "required": ["facts"],
@@ -21,7 +22,7 @@ def execute(request):
     facts = json.loads(raw)
     if (
         not isinstance(facts, dict)
-        or set(facts) != TEXT | LISTS
+        or set(facts) - {"context"} != TEXT | LISTS
         or any(not isinstance(facts[k], str) or not facts[k].strip() for k in TEXT)
         or any(
             not isinstance(facts[k], list)
@@ -36,9 +37,35 @@ def execute(request):
         )
     ):
         raise ValueError("Check defect facts and evidence references")
+    if "context" in facts:
+        ctx = facts["context"]
+        if (
+            not isinstance(ctx, dict)
+            or set(ctx) != {"excerpt", "sha256"}
+            or not isinstance(ctx["excerpt"], str)
+        ):
+            raise ValueError("Use a redacted text excerpt")
+        data = ctx["excerpt"].encode()
+        if (
+            not data.strip()
+            or b"\x00" in data
+            or len(data) > MAX_CONTEXT
+            or hashlib.sha256(data).hexdigest() != ctx["sha256"]
+        ):
+            raise ValueError("Check excerpt size and digest")
+    # Keep the original digests in Forge. Give the reviewer only the selected text.
+    brief = {
+        "case": facts["case"],
+        "reproduction": facts["reproduction"],
+        "expected": facts["expected"],
+        "observed": facts["actual"],
+        "changed_files": facts["changed_files"],
+    }
+    if "context" in facts:
+        brief["source_or_log"] = facts["context"]["excerpt"]
     return {
         "output": {
-            "defect": facts,
+            "defect": brief,
             "fingerprint": hashlib.sha256(raw.encode()).hexdigest(),
         }
     }

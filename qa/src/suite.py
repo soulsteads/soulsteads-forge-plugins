@@ -160,18 +160,20 @@ def assess(path, batch):
     return report
 
 
+def load_snapshot(path, key):
+    require(re.fullmatch(DIGEST, key), "Invalid snapshot")
+    batch = read(path / "snapshots" / (key + ".json"))
+    require(digest(encode(batch)) == key, "Snapshot changed")
+    profile = prepared_profile(path)
+    require(batch["profile"] == digest(encode(profile)), "Profile changed")
+    return batch, profile, assess(path, batch)
+
+
 def execute(request):
     data = request["input"]
     path = folder(data["campaign"])
     key = data["snapshot"]
-    require(re.fullmatch(DIGEST, key), "Invalid snapshot")
-    batch = read(path / "snapshots" / (key + ".json"))
-    require(digest(encode(batch)) == key, "Snapshot changed")
-    require(
-        batch["profile"] == digest(encode(prepared_profile(path))),
-        "Profile changed",
-    )
-    report = assess(path, batch)
+    batch, _, report = load_snapshot(path, key)
     return {"output": assessment_output(path, batch, key, report)}
 
 

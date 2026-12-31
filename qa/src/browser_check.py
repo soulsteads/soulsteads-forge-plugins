@@ -1,4 +1,4 @@
-"""Operator-only FORGE-01 fixture. No target URL, credentials or actions from a plan."""
+"""Operator-only browser fixtures. No target URL, credentials or actions from a plan."""
 
 import hashlib
 import json
@@ -10,6 +10,7 @@ import tempfile
 import time
 import zipfile
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
 from run_record import require
@@ -300,12 +301,13 @@ def journey(page, url, token, query, record):
     )
 
 
-def browse(path, rec, forge, chromium, attach):
-    with forge.open("rb") as binary:
+def check_binary(path, rec, binary, chromium, runner):
+    product = runner.removesuffix("-browser")
+    with binary.open("rb") as stream:
         require(
-            hashlib.file_digest(binary, "sha256").hexdigest()
-            == rec["scope"]["builds"].get("forge"),
-            "Pin builds.forge to the exact binary SHA-256",
+            hashlib.file_digest(stream, "sha256").hexdigest()
+            == rec["scope"]["builds"].get(product),
+            f"Pin builds.{product} to the exact binary SHA-256",
         )
     require(
         chromium.is_file()
@@ -313,85 +315,126 @@ def browse(path, rec, forge, chromium, attach):
             r["result"] == "pending" and not r["evidence"]
             for r in rec["observations"] + rec["checks"]
         ),
-        "Use Chromium and a fresh FORGE-01 record",
+        f"Use Chromium and a fresh {rec['test_id']} record",
     )
     require(
-        not (path / "forge-browser.started").exists(),
+        not (path / (runner + ".started")).exists(),
         "Inspect the previous fixture and start a fresh campaign",
     )
+
+
+def forge_checks(rec, step, actual, refs):
+    # The plan pins these check positions. Leave subjective UX review to a person.
+    for check in {3: (1, 4), 5: (2, 5), 6: (3,)}.get(step, ()):
+        rec["checks"][check].update(
+            result="pass", actual=json.dumps(actual), evidence=refs
+        )
+    if step == 6 and rec["observations"][4]["result"] == "pass":
+        rec["checks"][0].update(
+            result="pass",
+            actual="Invalid JSON rejected without starting a run. Corrected report matched.",
+            evidence=rec["observations"][4]["evidence"] + refs,
+        )
+
+
+def browse(path, rec, binary, chromium, attach, runner):
     from playwright.sync_api import Error, sync_playwright
 
-    # An interrupted run may have left a process behind. Never silently replay it.
-    container = "qa-forge-" + secrets.token_hex(10)
-    with (path / "forge-browser.started").open("x") as marker:
-        marker.write(container)
-    rec["performed_by"] = "qa-suite.forge-browser"
+    # Never silently replay an interrupted attempt.
+    name = "qa-" + runner.removesuffix("-browser") + "-" + secrets.token_hex(10)
+    with (path / (runner + ".started")).open("x") as marker:
+        marker.write(name)
+    rec["performed_by"] = "qa-suite." + runner
     console = []
     page = None
     meta = {
         "scope": rec["scope"],
         "revision": LOCK["revision"],
-        "database": IMAGE,
-        "viewport": VIEWPORT,
+        "case": rec["test_id"],
+        "fixture": name,
     }
 
-    def record(step, ok, actual):
-        refs = [
-            attach(
-                path,
-                encode(
-                    {**meta, "step": step, "observed": actual, "console_types": console}
-                ),
-            )
-        ]
-        if page is not None:
-            refs.append(
-                attach(
-                    path, page.screenshot(full_page=step != 3, mask=[page.locator("#token")])
-                )
-            )
-        rec["observations"][step - 1].update(
-            result="pass" if ok else "fail", actual=json.dumps(actual), evidence=refs
+    def capture(full_page=True):
+        return attach(
+            path,
+            page.screenshot(
+                full_page=full_page, mask=[page.locator("input[type=password], #token")]
+            ),
         )
-        # The plan pins these check positions. Leave subjective UX review to a person.
-        if ok:
-            for check in {3: (1, 4), 5: (2, 5), 6: (3,)}.get(step, ()):
-                rec["checks"][check].update(
-                    result="pass", actual=json.dumps(actual), evidence=refs
-                )
-            if step == 6 and rec["observations"][4]["result"] == "pass":
-                rec["checks"][0].update(
-                    result="pass",
-                    actual="Invalid JSON rejected without starting a run. Corrected report matched.",
-                    evidence=rec["observations"][4]["evidence"] + refs,
-                )
-        elif not rec["defect"]:
-            rec["defect"] = "forge-first-workflow-" + refs[0][:12]
 
-    try:
-        with (
-            tempfile.TemporaryDirectory(dir=path) as tmp,
-            fixture(Path(tmp), forge.resolve(), container) as (url, token, env, query),
-        ):
-            meta["container"] = container
-            record(1, True, {"database": "forgeqa", "work": 0, "runs": 0, "live": True})
-            with sync_playwright() as driver:
-                browser = driver.chromium.launch(
-                    executable_path=str(chromium.resolve()), env=env
-                )
+    def record(step, ok, actual, extra=()):
+        receipt = {
+            **meta,
+            "step": step,
+            "observed": actual,
+            "console_types": console,
+            "timestamp": datetime.now(UTC).isoformat(),
+            "viewport": page.viewport_size if page else None,
+        }
+        refs = [attach(path, encode(receipt)), *extra]
+        if page:
+            refs.append(
+                capture(full_page=not (runner == "forge-browser" and step == 3))
+            )
+        result = "pending" if ok is None else ("pass" if ok else "fail")
+        rec["observations"][step - 1].update(
+            result=result, actual=json.dumps(actual), evidence=refs
+        )
+        if result == "fail" and not rec["defect"]:
+            rec["defect"] = runner + "-" + refs[0][:12]
+        if ok and runner == "forge-browser":
+            forge_checks(rec, step, actual, refs)
+
+    @contextmanager
+    def open_page(env):
+        nonlocal page
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch(
+                executable_path=str(chromium.resolve()), env=env
+            )
+            try:
                 meta["chromium"] = browser.version
                 page = browser.new_page(viewport=VIEWPORT, service_workers="block")
+                page.set_default_timeout(15000)
                 page.on(
                     "console",
                     lambda msg: (
                         console.append(msg.type) if len(console) < 100 else None
                     ),
                 )
-                journey(page, url, token, query, record)
+                yield page
+            finally:
                 browser.close()
-        cleanup = (
-            "Stopped the isolated Forge process and PostgreSQL container " + container
-        )
+
+    try:
+        if runner == "forge-browser":
+            with (
+                tempfile.TemporaryDirectory(dir=path) as tmp,
+                fixture(Path(tmp), binary.resolve(), name) as (url, token, env, query),
+            ):
+                meta.update(database=IMAGE, container=name)
+                record(
+                    1, True, {"database": "forgeqa", "work": 0, "runs": 0, "live": True}
+                )
+                with open_page(env) as current:
+                    journey(current, url, token, query, record)
+            cleanup = (
+                "Stopped the isolated Forge process and PostgreSQL container " + name
+            )
+        elif runner == "router-browser":
+            from router_check import router_checks, run_router
+
+            # Router creates a Unix socket. A campaign directory can exceed its path limit.
+            with tempfile.TemporaryDirectory(prefix="qa-router-", dir="/tmp") as tmp:
+                env = {"HOME": tmp, "LANG": "C.UTF-8", "PATH": os.environ["PATH"]}
+                with open_page(env) as current:
+                    run_router(
+                        Path(tmp), binary.resolve(), env, current, record, capture
+                    )
+            router_checks(rec)
+            cleanup = "Stopped the local Router and both fixture endpoints and removed temporary routes."
+        else:
+            raise ValueError("Unsupported runner")
         rec["checks"][-1].update(
             result="pass",
             actual=cleanup,
@@ -409,6 +452,6 @@ def browse(path, rec, forge, chromium, attach):
         # Never store raw provider output, browser diagnostics or credentials.
         done = sum(row["result"] != "pending" for row in rec["observations"])
         rec["blocker"] = (
-            f"{type(exc).__name__} after {done} observations of FORGE-01. Check the local fixture and cleanup before starting a fresh campaign."
+            f"{type(exc).__name__} after {done} observations of {rec['test_id']}. Check the local fixture and cleanup before starting a fresh campaign."
         )
     return rec

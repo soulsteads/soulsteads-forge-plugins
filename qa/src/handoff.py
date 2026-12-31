@@ -1,4 +1,4 @@
-"""Preview a verified local failure; service-backed handoff remains deferred."""
+"""Preview a verified failed observation; service-backed handoff remains deferred."""
 
 import json
 import os
@@ -8,22 +8,13 @@ import subprocess
 from run_record import require
 
 import review
-from suite import DIGEST, assess, digest, encode, prepared_profile, read
+from suite import digest, encode, load_snapshot, proof
 
 
 def select(path, args, defects):
     key = args.snapshot
-    require(re.fullmatch(DIGEST, key), "Supply the complete assessment snapshot digest")
-    batch = read(path / "snapshots" / (key + ".json"))
-    profile = prepared_profile(path)
-    require(
-        digest(encode(batch)) == key and digest(encode(profile)) == batch["profile"],
-        "Snapshot or profile changed",
-    )
-    require(
-        assess(path, batch)["verdict"] == "fail",
-        "Only assessed failures can be reviewed",
-    )
+    batch, profile, assessment = load_snapshot(path, key)
+    require(assessment["verdict"] == "fail", "Only assessed failures can be reviewed")
     # Use the original observations, never user-editable text from a report.
     bugs = [(r, bug) for r in batch["records"] for bug in defects(r)]
     require(
@@ -40,9 +31,22 @@ def select(path, args, defects):
         if bug["case"] in item["cases"]
         for f in (item.get("changed_files") or [])
     ][:30]
+    observation = digest(encode(facts))
+    context = getattr(args, "context", None)
+    if context:
+        proof(path, context)
+        source = path / "proof" / context
+        require(
+            source.stat().st_size <= review.MAX_CONTEXT,
+            "Attach at most 6000 bytes of redacted context",
+        )
+        facts["context"] = {
+            "sha256": context,
+            "excerpt": source.read_bytes().decode("utf-8"),
+        }
     params = {"facts": encode(facts).decode()}
-    fingerprint = review.execute({"input": params})["output"]["fingerprint"]
-    return rec, bug, params, fingerprint
+    checked = review.execute({"input": params})["output"]
+    return rec, bug, params, checked, observation
 
 
 def inspect(forge, run, work):
@@ -57,6 +61,13 @@ def inspect(forge, run, work):
     return info["output"]["output"]["report"]
 
 
+def cites_observation(diagnosis, bug):
+    quote = diagnosis.get("observed_quote", "").strip()
+    return (
+        len(quote) >= 4 and any(c.isalnum() for c in quote) and quote in bug["actual"]
+    )
+
+
 def issue(args, bug, run, diagnosis):
     sections = {
         "Scope": json.dumps(bug["scope"], sort_keys=True),
@@ -66,6 +77,7 @@ def issue(args, bug, run, diagnosis):
         "Expected": bug["expected"],
         "Observed": bug["actual"],
         "Local evidence (SHA-256)": "\n".join(bug["evidence"]),
+        "Excerpt cited by Harness": diagnosis["observed_quote"],
         "Hypothesis from Harness": diagnosis["hypothesis"],
         "Next check": diagnosis["next_check"],
         "Assessment snapshot": args.snapshot,
@@ -124,10 +136,11 @@ def handle(path, args, defects, forge, workflow):
         args.action == "review" and not args.submit,
         "Model submission and Workboard filing await independent qualification",
     )
-    _, _, params, fingerprint = select(path, args, defects)
+    _, _, _, checked, observation = select(path, args, defects)
     return {
-        "preview": json.loads(params["facts"]),
-        "fingerprint": fingerprint,
+        "preview": checked["defect"],
+        "fingerprint": checked["fingerprint"],
+        "observation": observation,
         "review_required": True,
         "submitted": False,
     }
