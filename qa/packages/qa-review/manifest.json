@@ -1,6 +1,6 @@
 {
   "id": "qa-review",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "api_version": "v2",
   "description": "Review a failed observation with a read-only Harness profile.",
   "capabilities": [
@@ -23,13 +23,13 @@
       "kind": "script",
       "id": "main",
       "path": "qa-review",
-      "digest": "sha256:17dfc7b788610dbd1a18d7b6e5b79549d556f538a42ef02893f40c59f61f140e"
+      "digest": "sha256:525eb52f7898be89c23212e3c8e85882495767d6f9fc445ed512fb81b70525bd"
     },
     {
       "kind": "workflow",
       "id": "diagnose",
       "path": "workflow.json",
-      "digest": "sha256:4fe25f1ad16ebb611ae573efdee2393c3d23248466444f8a033c7edfd716287b"
+      "digest": "sha256:2dd002378270c3de650bf575f281f48eaf952d1e707e35d3e0a4b6625abefd1a"
     }
   ]
 }

@@ -83,14 +83,23 @@ class Packages(unittest.TestCase):
         }
         raw = json.dumps(facts)
         output = invoke("qa-review", {"facts": raw})["output"]
-        self.assertEqual(
-            output, {"defect": facts, "fingerprint": suite.digest(raw.encode())}
-        )
+        self.assertEqual(output["fingerprint"], suite.digest(raw.encode()))
+        self.assertEqual(output["defect"]["observed"], "Disconnected")
+        self.assertNotIn("evidence", output["defect"])
+        text = "A public source line"
+        context = {"excerpt": text, "sha256": suite.digest(text.encode())}
+        result = invoke(
+            "qa-review", {"facts": json.dumps({**facts, "context": context})}
+        )["output"]
+        self.assertEqual(result["defect"]["source_or_log"], text)
+        self.assertNotEqual(result["fingerprint"], output["fingerprint"])
         for invalid in (
             {"evidence": []},
             {"actual": "x" * 24001},
             {"command": "untrusted"},
             {"snapshot": "abc"},
+            {"context": {**context, "excerpt": "edited"}},
+            {"context": {"excerpt": "x" * 6001, "sha256": suite.digest(b"x" * 6001)}},
         ):
             with self.assertRaises(subprocess.CalledProcessError):
                 invoke("qa-review", {"facts": json.dumps({**facts, **invalid})})
@@ -320,9 +329,13 @@ class Campaign(unittest.TestCase):
         )
 
     def test_browser_flags_rejected_before_any_fixture_or_inventory(self):
-        for browser, chrome in (("binary", None), (None, "chromium"), ("binary", "chromium")):
+        for forge, router, chrome in (
+            ("binary", None, None), (None, None, "chromium"),
+            ("binary", None, "chromium"), (None, "router", "chromium"),
+            ("binary", "router", "chromium"),
+        ):
             args = argparse.Namespace(
-                actual=None, baseline=None, forge_browser=browser, chromium=chrome,
+                actual=None, baseline=None, forge_browser=forge, router_browser=router, chromium=chrome,
                 plan_checkout="read-only-plan", home_checkout=None,
             )
             with (
@@ -362,7 +375,7 @@ class Campaign(unittest.TestCase):
                 defaults = {
                     "snapshot": key, "action": "review", "submit": False,
                     "defect_index": 0, "confirm": False, "project": "QA",
-                    "actor": "reviewer",
+                    "actor": "reviewer", "context": None,
                 }
                 return handoff.handle(
                     self.path, argparse.Namespace(**{**defaults, **kwargs}),
@@ -370,7 +383,16 @@ class Campaign(unittest.TestCase):
                 )
 
             preview = call()
-            self.assertEqual(preview["preview"]["actual"], "Create schedule")
+            self.assertEqual(preview["preview"]["observed"], "Create schedule")
+            self.assertNotIn("evidence", preview["preview"])
+            context = cli.attach(self.path, b"redacted source excerpt")
+            excerpt = call(context=context)
+            self.assertEqual(excerpt["preview"]["source_or_log"], "redacted source excerpt")
+            self.assertEqual(excerpt["observation"], preview["observation"])
+            self.assertNotEqual(excerpt["fingerprint"], preview["fingerprint"])
+            (self.path / "proof" / context).write_bytes(b"tampered")
+            with self.assertRaises(ValueError):
+                call(context=context)
             self.assertFalse(preview["submitted"])
             with self.assertRaises(ValueError):
                 call(defect_index=-1)
@@ -381,12 +403,149 @@ class Campaign(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(ValueError, "await independent qualification"):
                     call(**flags)
+            self.assertTrue(handoff.cites_observation({"observed_quote": "Create schedule"}, {"actual": "Create schedule"}))
+            self.assertFalse(handoff.cites_observation({"observed_quote": "Expected workflow"}, {"actual": "Create schedule"}))
+            self.assertFalse(handoff.cites_observation({"observed_quote": "...."}, {"actual": "Create schedule ...."}))
             (self.path / "proof" / self.ref).write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 call()
         forge.assert_not_called()
         workflow.assert_not_called()
         file.assert_not_called()
+
+    def test_router_checks_keep_human_review_and_failed_recovery_open(self):
+        import router_check
+
+        rec = self.record("UI-ACCEPT-12")
+        for row in rec["observations"]:
+            row["actual"] = json.dumps({"fixture": "measured result"})
+        for row in rec["checks"]:
+            row.update(result="pending", actual="", evidence=[])
+        rec["observations"][4]["result"] = "fail"
+        rec["defect"] = "failed-recovery"
+        router_check.router_checks(rec)
+        self.assertEqual([r["result"] for r in rec["checks"]], ["pending"] * 7)
+        self.assertEqual(self.assess(rec)["verdict"], "fail")
+        rec["observations"][4]["result"] = "pass"
+        rec["defect"] = ""
+        router_check.router_checks(rec)
+        # Pass flags without the measured recovery receipt prove no criterion.
+        self.assertEqual([r["result"] for r in rec["checks"]], ["pending"] * 7)
+
+        rec["observations"][3]["actual"] = json.dumps(
+            {
+                "draft_retained": True,
+                "policy_unchanged": True,
+                "after_cancel": {"http": 200, "marker": "fixture-b"},
+            }
+        )
+        rec["observations"][4]["actual"] = json.dumps(
+            {
+                "unknown_alias": {"http": 404, "category": "invalid_request_error"},
+                "paused": {"state": "unavailable", "health": "Endpoint unavailable"},
+                "request": {"http": 503, "category": "service_unavailable"},
+                "restored": {"http": 200, "state": "eligible", "marker": "fixture-b"},
+            }
+        )
+        # Correct marker with an unverified policy association remains pending.
+        rec["observations"][2]["actual"] = json.dumps(
+            {
+                "first": {"marker": "fixture-a"},
+                "after_restart": {"marker": "fixture-b"},
+                "policy_association": "unexpected",
+            }
+        )
+        # Partial recovery evidence cannot certify the whole criterion.
+        rec["observations"][4]["result"] = "pending"
+        router_check.router_checks(rec)
+        self.assertEqual([r["result"] for r in rec["checks"]], ["pending"] * 7)
+        # A full independently qualified recovery observation can support the
+        # measured cancellation/recovery criterion, but not the other ones.
+        rec["observations"][4]["result"] = "pass"
+        actual = json.loads(rec["observations"][4]["actual"])
+        actual["paused"]["health"] = ""
+        rec["observations"][4]["actual"] = json.dumps(actual)
+        router_check.router_checks(rec)
+        self.assertEqual([r["result"] for r in rec["checks"]], ["pending"] * 7)
+        actual["paused"]["health"] = "Endpoint unavailable"
+        rec["observations"][4]["actual"] = json.dumps(actual)
+        router_check.router_checks(rec)
+        self.assertEqual(
+            [r["result"] for r in rec["checks"]],
+            ["pending", "pending", "pending", "pass", "pending", "pending", "pending"],
+        )
+        self.assertEqual(self.assess(rec)["counts"]["pending"], 1)
+
+    def test_router_client_drops_unexpected_provider_content(self):
+        import router_check
+
+        with patch.object(router_check, "HTTPConnection") as http:
+            response = http.return_value.getresponse.return_value
+            response.status = 200
+            response.getheader.return_value = "trace-id"
+            response.read.return_value = (
+                b'{"choices":[{"message":{"content":"private-text"}}]}'
+            )
+            result = router_check.request(12345, "fixture-only")
+            http.assert_called_once_with("127.0.0.1", 12345, timeout=10)
+            self.assertEqual(result["marker"], "unexpected")
+            self.assertNotIn("private-text", str(result))
+            response.status = 503
+            response.read.return_value = (
+                b'{"error":{"type":"unexpected-content","message":"provider error"}}'
+            )
+            result = router_check.request(12345, "fixture-only")
+            self.assertEqual(result["category"], "unclassified")
+            self.assertNotIn("provider error", str(result))
+            self.assertEqual(http.return_value.close.call_count, 2)
+
+    def test_private_report_escapes_text_and_rechecks_images(self):
+        from report import export
+
+        profile = self.profile
+        (self.path / "reports").mkdir()
+        rec = self.record("FORGE-01")
+        png = cli.attach(
+            self.path,
+            base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+            ),
+        )
+        for row in rec["observations"][:2]:
+            row.update(actual="visible <button> & example", evidence=[png])
+        batch = {
+            "revision": suite.LOCK["revision"],
+            "campaign": "campaign",
+            "records": [rec],
+            "profile": suite.digest(suite.encode(profile)),
+            "changed": profile["changed"],
+            "impacted": profile["impacted"],
+        }
+        key = suite.digest(suite.encode(batch))
+        suite.write(self.path / "snapshots" / (key + ".json"), batch)
+        result = export(self.path, key)
+        target = Path(result["report"])
+        html = target.read_text()
+        self.assertEqual(result["embedded_images"], 1)
+        self.assertEqual(result["review_status"], "asserted-only")
+        self.assertIn("Review status: asserted-only", html)
+        self.assertEqual(html.count("data:image/png;base64,"), 1)
+        self.assertIn("visible &lt;button&gt; &amp; example", html)
+        self.assertNotIn("<button>", html)
+        self.assertIn("1 of 506 variants submitted · 505 unreported", html)
+        self.assertIn("0 checks pending", html)
+        self.assertEqual(target.stat().st_mode & 0o077, 0)
+        (self.path / "proof" / png).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            export(self.path, key)
+        self.assertEqual(target.read_text(), html)
+        (self.path / "proof" / png).write_bytes(base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        ))
+        suite.write(self.path / "profile.json", {**profile, "changed": ["tampered"]})
+        with self.assertRaisesRegex(ValueError, "Prepared profile digest changed"):
+            export(self.path, key)
+        self.assertEqual(target.read_text(), html)
 
     def test_profile_tracks_commits_and_preserves_plan(self):
         repo = self.root / "soulsteads-agent-forge"

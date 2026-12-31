@@ -225,6 +225,7 @@ def check_ready(path, args):
             or args.baseline
             or args.home_checkout
             or getattr(args, "forge_browser", None)
+            or getattr(args, "router_browser", None)
             or getattr(args, "chromium", None)
         ),
         "Product and visual runners await independent qualification; attach reviewed evidence instead",
@@ -302,6 +303,10 @@ def process(args):
     require(
         profile["revision"] == LOCK["revision"], "Create a fresh campaign for this plan"
     )
+    if args.action == "report":
+        from report import export
+
+        return export(path, args.snapshot)
     if args.action in ("review", "file"):
         from handoff import handle
 
@@ -376,6 +381,7 @@ def main():
         "advise",
         "review",
         "file",
+        "report",
     ):
         sub = commands.add_parser(action)
         sub.add_argument("campaign")
@@ -383,9 +389,12 @@ def main():
             sub.add_argument("root", type=Path)
             sub.add_argument("--previous")
             sub.add_argument("--build-declarations", type=Path)
+        elif action == "report":
+            sub.add_argument("snapshot")
         elif action in ("review", "file"):
             sub.add_argument("snapshot")
             sub.add_argument("--defect-index", type=int, required=True)
+            sub.add_argument("--context", help="Digest of an attached, reviewed UTF-8 source or log excerpt")
             if action == "review":
                 sub.add_argument("--submit", action="store_true", help="Unavailable during qualification")
             else:
@@ -396,7 +405,7 @@ def main():
         elif action != "run":
             sub.add_argument("file", type=Path)
         if action == "run":
-            for key in ("plan-checkout", "home-checkout", "baseline", "actual", "forge-browser", "chromium"):
+            for key in ("plan-checkout", "home-checkout", "baseline", "actual", "forge-browser", "router-browser", "chromium"):
                 sub.add_argument("--" + key, type=Path)
         if action == "execute":
             sub.add_argument("--step", type=int, required=True)

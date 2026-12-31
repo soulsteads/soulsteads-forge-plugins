@@ -14,7 +14,7 @@
 
 ## QA automation preview
 
-[Profile the suite and assess submitted evidence offline](qa/README.md). The [first-workflow browser and defect review design](qa/BROWSER.md) describes additional prototype capabilities pending isolation, provenance and approval qualification. The preview follows the proposed action and expected-result format in [test-plan PR #6](https://github.com/nullbog/soulsteads-test-plan/pull/6). Deferred visual workflows depend on [Forge image support](https://github.com/soulsteads/soulsteads-agent-forge/pull/133).
+[Profile the suite and assess submitted evidence offline](qa/README.md). The [first-workflow browser and defect review design](qa/BROWSER.md) describes additional prototype capabilities, including a [Model Router journey](qa/ROUTER.md), pending isolation, provenance and approval qualification. The preview follows the proposed action and expected-result format in [test-plan PR #6](https://github.com/nullbog/soulsteads-test-plan/pull/6). Deferred visual workflows depend on [Forge image support](https://github.com/soulsteads/soulsteads-agent-forge/pull/133).
 
 ## Start here
 

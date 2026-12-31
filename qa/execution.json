@@ -90,6 +90,46 @@
       "pass_criteria": "- Empty state leads to import/create first workflow.\n- Workflow table has explicit Open/Run.\n- Run detail shows steps, output, evidence, terminal status.",
       "fail_criteria": "- Create schedule appears before workflow exists as primary path.\n- Run hidden behind workflow name only.\n- Operations raw JSON is the obvious path.",
       "cleanup": "- Stop only disposable Forge/database after preserving run and receipts; no real release actions."
+    },
+    {
+      "runner": "router-browser",
+      "test_id": "UI-ACCEPT-12",
+      "observations": [
+        {
+          "step": 1,
+          "action": "Open dashboard with no routes if supported; verify helpful first endpoint instructions; for release requiring existing endpoint, follow documented path and label gap.",
+          "expected": "A supported empty dashboard explains first endpoint setup, or the release\u2019s documented prerequisite is recorded as a gap."
+        },
+        {
+          "step": 2,
+          "action": "Use supported endpoint/route UI to add fixture A, alias and policy; preview/draft if available and confirm only test config. Confirm dashboard route health is observed, not proof of inference.",
+          "expected": "The approved fixture A route, alias and policy match the reviewed configuration; health is labeled as observation."
+        },
+        {
+          "step": 3,
+          "action": "Send harmless first request via documented client, verify expected marker and visible route/alias/trace; add fixture B and change routing only as approved test policy, confirm resulting marker.",
+          "expected": "The real client response carries the expected fixture marker and matches the visible route/alias; the approved B change produces its own marker."
+        },
+        {
+          "step": 4,
+          "action": "Navigate between available overview/routes/policies/alias pages without losing unsaved draft unexpectedly; cancel and verify previous policy remains.",
+          "expected": "Navigation preserves documented draft behavior, and cancellation leaves the previous policy active."
+        },
+        {
+          "step": 5,
+          "action": "Simulate an unavailable fixture endpoint and observe reason/status/fallback only if explicitly configured; restore endpoint and verify next request.",
+          "expected": "The unavailable endpoint has an understandable status and only configured fallback; restoration permits the next request."
+        },
+        {
+          "step": 6,
+          "action": "Reload, keyboard navigate, and repeat compact mobile status/route inspection; check dashboard sign out and separate inference API role remain clear.",
+          "expected": "Reload, keyboard and compact inspection preserve understandable status, sign-out and separate inference API authority."
+        }
+      ],
+      "negative_recovery": "- Invalid alias, unavailable route or model lacking tool capability gives meaningful category; no silent route to real or paid provider.\n- Editable vs read-only build is labeled; no false pass based on source screenshots.",
+      "pass_criteria": "- Actual request marker and route status agree for selected alias, policy changes validated and recoverable.\n- Unsupported route/alias capability and failed endpoint explained; canceled draft leaves config unchanged.\n- Visible identity, role, health/freshness and navigation remain clear on tested UI.",
+      "fail_criteria": "- False green without response, wrong alias/endpoint, silent fallback, draft lost without warning, exposed key, or dashboard screenshot alone counted as actual inference.",
+      "cleanup": "- Remove only fixture routes after review; stop fixture providers."
     }
   ]
 }

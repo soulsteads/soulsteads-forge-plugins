@@ -46,7 +46,7 @@ Fill the generated template with the actual fixture, lane, roles, device, and ex
 
 The static inventory check for HARNESS-RUN-01 can compare the locked plan's committed identifiers using read-only Git commands. Supply `builds.plan` equal to the pinned plan revision and the corresponding scoped receipts. Product execution, browser automation and service-backed visual import are deferred; the package rejects their execution flags. You can attach independently captured images and record observations manually. A screenshot or pixel match does not prove that the expected behavior was satisfied.
 
-The prototype Home fixture, [Forge browser journey](BROWSER.md), visual and review workflow source remain available for later independently qualified execution. The local foreground command writes an immutable-by-digest record snapshot and a private full report; it does not dispatch Forge work.
+The prototype Home fixture, [Forge browser journey](BROWSER.md) and [Model Router journey](ROUTER.md), visual and review workflow source remain available for later independently qualified execution. The local foreground command writes an immutable-by-digest record snapshot and a private full report; it does not dispatch Forge work.
 
 ## Review results and defects
 
@@ -60,6 +60,17 @@ jq '.defects' "$dir/reports/$snapshot.json"
 ```
 
 Failures retain the reproduction sequence, scope, severity, expected and actual outcomes, proof references and related changed files when available. Preserve the first failure in its campaign. Reports and snapshots can contain sensitive local information. Keep them private. Evidence files and the combined record snapshot are each limited to 16 MB. Attach large diagnostics separately.
+
+## Review a snapshot offline
+
+After assessing submitted records, export a private HTML report:
+
+```bash
+snapshot=$(jq -er .snapshot summary.json)
+"$qa" report release-01 "$snapshot"
+```
+
+Open the returned local path. Expand a step to compare expected and observed results; pending and unreported checks remain distinct. The report revalidates the initial prepared profile, snapshot and evidence digests and embeds bounded PNG observation evidence. Keep exports private. It cannot establish independent review authority.
 
 ## Preview the optional advisor
 

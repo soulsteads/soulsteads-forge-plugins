@@ -41,7 +41,7 @@ index=0
 "$qa" review "$campaign" "$snapshot" --defect-index "$index"
 ```
 
-The preview rechecks the pinned profile, original snapshot and proof references. It uses the original recorded failure, not editable report text. It does not submit a model request, authorize a fix, or publish a Workboard issue. Model submission (`--submit`) and all `file` actions are refused in the evidence-only pilot.
+The preview rechecks the pinned profile, original snapshot and proof references. It uses the original recorded failure, not editable report text. An optional `--context` may refer to a locally attached, redacted text excerpt (up to 6,000 bytes). Review the exact facts; a future matching model quote would prove only that the quoted text appeared, not a correct diagnosis. The preview does not submit a model request, authorize a fix, or publish a Workboard issue. Model submission (`--submit`) and all `file` actions are refused in the evidence-only pilot.
 
 ## Remaining qualification
 
