@@ -11,6 +11,7 @@ from pathlib import Path
 
 from check_dispatch_readiness import read_json
 from run_record import require, summary
+from scope_binding import bindings, check_scope
 
 with zipfile.ZipFile(Path(__file__).parent) as bundle:
     CASES, CONTRACT, LOCK, RULES = [
@@ -20,7 +21,7 @@ with zipfile.ZipFile(Path(__file__).parent) as bundle:
 ORDER = tuple(
     TopologicalSorter({key: c["depends_on"] for key, c in CASES.items()}).static_order()
 )
-ROOT = Path.home() / ".local/state/soulsteads/qa-suite"
+ROOT = Path.home() / ".soulsteads/forge/qa-suite"
 NAME = r"[a-z][a-z0-9-]{0,47}"
 DIGEST = r"[a-f0-9]{64}"
 SCHEMA = {
@@ -65,6 +66,34 @@ def read(path):
     return read_json(path)
 
 
+def create_prepared_profile(path, profile):
+    """Create the local profile and its first digest; never replace either."""
+    data = encode(profile)
+    for name, content in (
+        ("profile.json", data),
+        ("profile.sha256", (digest(data) + "\n").encode("ascii")),
+    ):
+        fd = os.open(path / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as out:
+            out.write(content)
+            out.flush()
+            os.fsync(out.fileno())
+
+
+def prepared_profile(path):
+    profile = read(path / "profile.json")
+    pin = path / "profile.sha256"
+    require(
+        not pin.is_symlink() and pin.is_file() and pin.stat().st_size == 65,
+        "Missing or malformed prepared profile digest",
+    )
+    require(
+        pin.read_bytes() == (digest(encode(profile)) + "\n").encode("ascii"),
+        "Prepared profile digest changed; prepare a new campaign",
+    )
+    return profile
+
+
 def proof(path, ref):
     require(
         isinstance(ref, str) and re.fullmatch(DIGEST, ref), "Use the digest from attach"
@@ -77,8 +106,11 @@ def proof(path, ref):
     require(digest(obj.read_bytes()) == ref, "Evidence changed")
 
 
-def verify(path, record):
+def verify(path, record, profile=None):
     require(record["scope"]["run_id"] == path.name, "Wrong campaign")
+    if profile is None:
+        profile = prepared_profile(path)
+    check_scope(profile, record, LOCK["revision"])
     for row in record["observations"] + record["checks"] + record["receipts"]:
         for ref in row.get("evidence", []):
             proof(path, ref)
@@ -89,9 +121,17 @@ def assess(path, batch):
         batch["revision"] == LOCK["revision"] and batch["campaign"] == path.name,
         "Wrong plan or campaign",
     )
+    profile = prepared_profile(path)
+    bindings(profile, LOCK["revision"])
+    require(
+        batch["profile"] == digest(encode(profile))
+        and batch["changed"] == profile["changed"]
+        and batch["impacted"] == profile["impacted"],
+        "Snapshot does not match prepared profile",
+    )
     records = batch["records"]
     for record in records:
-        verify(path, record)
+        verify(path, record, profile)
     report = summary(CASES, CONTRACT, records)
     passed = set()
     for tid in ORDER:
@@ -112,13 +152,11 @@ def assess(path, batch):
                         receipt["name"] in passed,
                         "Ordering prerequisite lacks reviewed results",
                     )
-    report["verdict"] = (
-        "fail"
-        if report["counts"]["fail"]
-        else "pass"
-        if report["complete_pass"]
-        else "blocked"
-    )
+    # The upstream evaluator compares declarations, not authenticated human decisions.
+    report["recorded_complete_pass"] = report["complete_pass"]
+    report["complete_pass"] = False
+    report["review_status"] = "asserted-only"
+    report["verdict"] = "fail" if report["counts"]["fail"] else "blocked"
     return report
 
 
@@ -130,13 +168,25 @@ def execute(request):
     batch = read(path / "snapshots" / (key + ".json"))
     require(digest(encode(batch)) == key, "Snapshot changed")
     require(
-        batch["profile"] == digest(encode(read(path / "profile.json"))),
+        batch["profile"] == digest(encode(prepared_profile(path))),
         "Profile changed",
     )
     report = assess(path, batch)
+    return {"output": assessment_output(path, batch, key, report)}
+
+
+def assessment_output(path, batch, key, report):
     output = {
         k: report[k]
-        for k in ("counts", "by_severity", "planned", "unreported", "verdict")
+        for k in (
+            "counts",
+            "by_severity",
+            "planned",
+            "unreported",
+            "verdict",
+            "recorded_complete_pass",
+            "review_status",
+        )
     }
     output.update(
         plan=LOCK,
@@ -146,4 +196,4 @@ def execute(request):
         impacted_cases=len(batch["impacted"]),
         human_gates=sum(x["human_gate"] for x in CASES.values()),
     )
-    return {"output": output}
+    return output

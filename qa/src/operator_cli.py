@@ -1,4 +1,4 @@
-"""Coordinate local fixtures, evidence and Forge jobs from the service account."""
+"""Prepare and assess local campaign evidence in an offline preview."""
 
 import argparse
 import fcntl
@@ -21,9 +21,11 @@ from suite import (
     LOCK,
     RULES,
     assess,
+    assessment_output,
     digest,
     encode,
     folder,
+    prepared_profile,
     proof,
     read,
     verify,
@@ -167,59 +169,15 @@ def execute(path, args):
         row["result"] == "pending" and not row["evidence"],
         "Observation already recorded",
     )
-    if rule["runner"] == "home-create":
-        from home_check import homes
-
-        require(args.step == 1, "Start the paired Home fixture at step 1")
-        revision = read(path / "profile.json")["products"]["soulsteads-agent-home"][
-            "revision"
-        ]
-        require(
-            rec["scope"]["builds"].get("home") == revision,
-            "Mismatch with prepared Agent Home revision",
-        )
-        require(
-            not rec["observations"][1]["evidence"]
-            and rec["observations"][1]["result"] == "pending",
-            "Use a fresh fixture",
-        )
-        evidence = homes(path, args.checkout, rec["scope"])
-        rec["performed_by"] = "qa-suite.home-create"
-        for item in RULES["bindings"]:
-            if item["runner"] != "home-create":
-                continue
-            role = ("worker", "reviewer")[item["step"] - 1]
-            observed = evidence[role]
-            ref = attach(
-                path,
-                encode(
-                    {
-                        "scope": rec["scope"],
-                        "revision": LOCK["revision"],
-                        "rule": item,
-                        "observation": observed,
-                    }
-                ),
-            )
-            rec["observations"][item["step"] - 1].update(
-                result="pass" if observed["match"] else "fail",
-                actual=json.dumps(observed),
-                evidence=[ref],
-            )
-            if not observed["match"]:
-                rec["defect"] = "home-create-" + ref[:12]
-        return rec
-    if rule["runner"] == "inventory":
-        require(
-            args.checkout and rec["scope"]["builds"].get("plan") == LOCK["revision"],
-            "Pin builds.plan to the plan revision and supply --checkout",
-        )
-        observed = inventory(args.checkout)
-    elif rule["runner"] == "qa-visual":
-        require(args.baseline and args.actual, "Supply the two redacted images")
-        observed = visual(path, args.baseline, args.actual)
-    else:
-        raise ValueError("Unsupported adapter")
+    require(
+        rule["runner"] == "inventory",
+        "Product and visual runners await independent qualification",
+    )
+    require(
+        args.checkout and rec["scope"]["builds"].get("plan") == LOCK["revision"],
+        "Pin builds.plan to the plan revision and supply --checkout",
+    )
+    observed = inventory(args.checkout)
     receipt = {
         "revision": LOCK["revision"],
         "rule": rule,
@@ -228,20 +186,10 @@ def execute(path, args):
     }
     ref = attach(path, encode(receipt))
     row.update(actual=json.dumps(observed), evidence=[ref])
-    # Pixel identity cannot establish that the UI meets the semantic expectation.
-    if rule["runner"] == "qa-visual":
-        row["evidence"].extend(
-            img["sha256"]
-            for img in [
-                *observed["images"].values(),
-                *observed.get("evidence_images", {}).values(),
-            ]
-        )
-    else:
-        row["result"] = "pass" if observed["match"] else "fail"
-        rec["performed_by"] = "qa-suite.inventory"
-        if not observed["match"]:
-            rec["defect"] = "inventory-" + ref[:12]
+    row["result"] = "pass" if observed["match"] else "fail"
+    rec["performed_by"] = "qa-suite.inventory"
+    if not observed["match"]:
+        rec["defect"] = "inventory-" + ref[:12]
     return rec
 
 
@@ -272,7 +220,8 @@ def defects(record):
 def check_ready(path, args):
     """Run only explicitly requested fixtures, each with a matching reviewed preflight."""
     require(
-        bool(args.actual) == bool(args.baseline), "Supply both visual inputs together"
+        not (args.actual or args.baseline or args.home_checkout),
+        "Product and visual runners await independent qualification; attach reviewed evidence instead",
     )
     sources = {
         "inventory": args.plan_checkout,
@@ -330,26 +279,20 @@ def run(path, profile):
         "Campaign snapshot exceeds 16 MB. Attach long evidence separately.",
     )
     write(path / "snapshots" / (key + ".json"), batch)
-    run_id, output = workflow(
-        "qa-suite.assess", {"campaign": path.name, "snapshot": key}
-    )
-    require(
-        output["snapshot"] == key
-        and output["plan"] == LOCK
-        and output["verdict"] == report["verdict"],
-        "Different local and Forge assessments",
-    )
-    write(path / "reports" / (key + ".json"), {**report, "forge_run": run_id})
-    return output
+    write(path / "reports" / (key + ".json"), report)
+    return assessment_output(path, batch, key, report)
 
 
 def process(args):
     path = folder(args.campaign)
     if args.action == "prepare":
         return prepare(
-            path, args.root, folder(args.previous) if args.previous else None
+            path,
+            args.root,
+            folder(args.previous) if args.previous else None,
+            read(args.build_declarations) if args.build_declarations else None,
         )
-    profile = read(path / "profile.json")
+    profile = prepared_profile(path)
     require(
         profile["revision"] == LOCK["revision"], "Create a fresh campaign for this plan"
     )
@@ -380,12 +323,13 @@ def accept(path, args):
             isinstance(facts, dict) and facts and len(encode(facts)) <= 24000,
             "Supply a small reviewed JSON object",
         )
-        run_id, proposal = workflow(
-            "qa-advisor.suggest", {"mode": args.mode, "facts": facts}
-        )
-        result = {"forge_run": run_id, **proposal}
-        write(path / "reports" / ("draft-" + digest(encode(result)) + ".json"), result)
-        return result
+        # Preview reviewed data only; no model call from this evidence-only pilot.
+        return {
+            "mode": args.mode,
+            "facts": facts,
+            "review_required": True,
+            "submitted": False,
+        }
     rec = read(args.file)
     verify(path, rec)
     case = CASES[rec["test_id"]]
@@ -426,6 +370,7 @@ def main():
         if action == "prepare":
             sub.add_argument("root", type=Path)
             sub.add_argument("--previous")
+            sub.add_argument("--build-declarations", type=Path)
         elif action != "run":
             sub.add_argument("file", type=Path)
         if action == "run":

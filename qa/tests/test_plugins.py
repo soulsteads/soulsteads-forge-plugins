@@ -123,6 +123,16 @@ class Campaign(unittest.TestCase):
         self.path.mkdir()
         for sub in ("records", "proof", "snapshots"):
             (self.path / sub).mkdir()
+        self.profile = {
+            "revision": suite.LOCK["revision"],
+            "products": {
+                "soulsteads": {"revision": "a" * 40, "cases": list(suite.CASES)}
+            },
+            "changed": [],
+            "impacted": [],
+            "build_declarations": {},
+        }
+        suite.create_prepared_profile(self.path, self.profile)
         self.ref = cli.attach(self.path, b"offline fixture only")
 
     def record(self, key="HARNESS-RUN-01", variant=None):
@@ -135,7 +145,9 @@ class Campaign(unittest.TestCase):
             device="cli",
             baseline="synthetic",
             roles={"operator": "worker"},
-            builds={"plan": "test"},
+            builds={"plan": suite.LOCK["revision"]}
+            if key == "HARNESS-RUN-01"
+            else {"suite": "a" * 40},
         )
         rec["receipts"] = receipt_templates(rec, case)
         for receipt in rec["receipts"]:
@@ -153,6 +165,9 @@ class Campaign(unittest.TestCase):
             {
                 "revision": suite.LOCK["revision"],
                 "campaign": "campaign",
+                "profile": suite.digest(suite.encode(self.profile)),
+                "changed": self.profile["changed"],
+                "impacted": self.profile["impacted"],
                 "records": list(records),
             },
         )
@@ -205,24 +220,43 @@ class Campaign(unittest.TestCase):
         self.assertEqual(issue["actual"], "One extra concept")
         self.assertEqual(issue["evidence"], [self.ref])
 
-    def test_no_automatic_replay_and_missing_approval(self):
-        rec = skeleton(suite.CASES["FORGE-01"])
-        rec["scope"]["run_id"] = "campaign"
-        key = suite.digest(suite.encode(["FORGE-01", None]))
-        file = self.path / "records" / (key + ".json")
+    def test_unqualified_execution_never_launches(self):
         args = argparse.Namespace(
-            actual="a", baseline="b", plan_checkout=None, home_checkout=None
+            actual="a", baseline="b", plan_checkout="plan", home_checkout=None
         )
-        suite.write(file, rec)
         with (
-            patch.object(cli, "visual", side_effect=AssertionError),
-            self.assertRaises(ValueError),
+            patch.object(cli, "execute", side_effect=AssertionError),
+            self.assertRaisesRegex(ValueError, "await independent qualification"),
         ):
             cli.check_ready(self.path, args)
-        rec["observations"][2]["evidence"] = [self.ref]
-        suite.write(file, rec)
-        with patch.object(cli, "execute", side_effect=AssertionError):
-            cli.check_ready(self.path, args)
+
+    def test_prepared_profile_binding_and_asserted_review(self):
+        rec = self.record()
+        self.assertEqual(self.assess(rec)["review_status"], "asserted-only")
+        rec["scope"]["builds"]["plan"] = "f" * 40
+        with self.assertRaisesRegex(ValueError, "prepared profile"):
+            self.assess(rec)
+        rec = self.record()
+        with self.assertRaises(FileExistsError):
+            suite.create_prepared_profile(self.path, self.profile)
+        changed = {**self.profile, "changed": ["other"]}
+        suite.write(self.path / "profile.json", changed)
+        with self.assertRaisesRegex(ValueError, "Prepared profile digest changed"):
+            self.assess(rec)
+        with self.assertRaisesRegex(ValueError, "Prepared profile digest changed"):
+            suite.verify(self.path, rec)
+        # Recomputing a new batch digest from the modified profile cannot reassign
+        # already prepared evidence to that altered campaign.
+        forged = {
+            "revision": suite.LOCK["revision"],
+            "campaign": "campaign",
+            "profile": suite.digest(suite.encode(changed)),
+            "changed": changed["changed"],
+            "impacted": changed["impacted"],
+            "records": [rec],
+        }
+        with self.assertRaisesRegex(ValueError, "Prepared profile digest changed"):
+            suite.assess(self.path, forged)
 
     def test_profile_tracks_commits_and_preserves_plan(self):
         repo = self.root / "soulsteads-agent-forge"
