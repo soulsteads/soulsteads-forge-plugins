@@ -5,8 +5,9 @@ import subprocess
 from pathlib import Path
 
 from run_record import skeleton
+from scope_binding import bindings
 
-from suite import CASES, LOCK, ORDER, read, write
+from suite import CASES, LOCK, ORDER, create_prepared_profile, prepared_profile, write
 
 
 def git(repo, *argv):
@@ -72,8 +73,8 @@ def profile(repo, old):
     }
 
 
-def prepare(path, root, previous):
-    old = read(previous / "profile.json")["products"] if previous else {}
+def prepare(path, root, previous, build_declarations=None):
+    old = prepared_profile(previous)["products"] if previous else {}
     products = {
         r.name: profile(r, old.get(r.name))
         for r in sorted(Path(root).iterdir())
@@ -97,6 +98,14 @@ def prepare(path, root, previous):
     for key in reversed(ORDER):
         if key in impacted:
             impacted.update(CASES[key]["depends_on"])
+    prepared = {
+        "revision": LOCK["revision"],
+        "products": products,
+        "changed": changed,
+        "impacted": sorted(impacted),
+        "build_declarations": {} if build_declarations is None else build_declarations,
+    }
+    bindings(prepared, LOCK["revision"])
     path.mkdir(mode=0o700, parents=True)
     for sub in ("proof", "templates", "records", "snapshots", "reports"):
         (path / sub).mkdir(mode=0o700)
@@ -120,15 +129,7 @@ def prepare(path, root, previous):
                 }
             )
     write(path / "index.json", index)
-    write(
-        path / "profile.json",
-        {
-            "revision": LOCK["revision"],
-            "products": products,
-            "changed": changed,
-            "impacted": sorted(impacted),
-        },
-    )
+    create_prepared_profile(path, prepared)
     return {
         "campaign": path.name,
         "directory": str(path),

@@ -197,7 +197,7 @@ if __name__ == "__main__":
         {"advisor.py": (HERE / "src/advisor.py").read_bytes()},
     )
     files = plan(args.checkout)
-    for module in ("suite", "operator_cli", "profile_suite", "home_check"):
+    for module in ("suite", "operator_cli", "profile_suite", "scope_binding"):
         files[module + ".py"] = (HERE / "src" / (module + ".py")).read_bytes()
     build(
         args.dest,
